@@ -3,123 +3,438 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07040f">
 <title>Your Wrappedarr</title>
 <style>
+  :root{--c1:#ff2e88;--c2:#6a2bff;--c3:#ff8a00;--a:#ffe14d;--b:#12051f}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#07060d;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;height:100dvh;display:grid;place-items:center;overflow:hidden}
-  #app{position:relative;width:min(100vw,440px);height:min(100dvh,820px);overflow:hidden;border-radius:18px;background:var(--bg,#1b1035);transition:background .5s}
-  #bars{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:4px;z-index:2}
-  #bars i{flex:1;height:3px;border-radius:3px;background:#ffffff40}
-  #bars i.on{background:#fff}
-  #slide{height:100%;padding:56px 28px 84px;display:flex;flex-direction:column;justify-content:center;gap:18px;overflow-y:auto;animation:in .5s ease}
-  @keyframes in{from{opacity:0;transform:translateY(18px)}}
-  @media (prefers-reduced-motion:reduce){#slide{animation:none}}
-  h1{font-size:2rem;line-height:1.15}
-  .big{font-size:clamp(3.5rem,20vw,5.5rem);font-weight:900;line-height:1;letter-spacing:-.03em;color:var(--fg,#c9ff5b)}
-  .sub{font-size:1.1rem;opacity:.85;line-height:1.4}
-  ol{list-style:none;display:flex;flex-direction:column;gap:12px}
-  li{display:flex;align-items:center;gap:12px}
-  li b{font-size:1.5rem;width:1.3em;color:var(--fg,#c9ff5b)}
-  li img{width:44px;height:64px;object-fit:cover;border-radius:6px}
-  li span{display:block;font-weight:700}
-  li small{opacity:.75}
-  .chart{display:flex;align-items:flex-end;gap:3px;height:200px}
-  .chart div{flex:1;background:var(--fg,#c9ff5b);border-radius:4px 4px 0 0;min-height:2px}
-  .axis{display:flex;justify-content:space-between;font-size:.8rem;opacity:.7}
-  nav{position:absolute;bottom:18px;left:18px;right:18px;display:flex;justify-content:space-between;z-index:2}
-  button{font:inherit;font-weight:700;color:#fff;background:#ffffff24;border:0;border-radius:99px;padding:11px 22px;cursor:pointer}
-  button:disabled{opacity:.3;cursor:default}
-  input{font:inherit;padding:12px 14px;border-radius:10px;border:0;width:100%}
-  form{display:flex;flex-direction:column;gap:10px}
-  #close{position:absolute;top:22px;right:18px;z-index:2;color:#fff;font-size:1.8rem;line-height:1;text-decoration:none}
+  html,body{height:100%}
+  body{background:#050308;color:#fff;font-family:Inter,"SF Pro Display","Segoe UI Variable Display",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;place-items:center;overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+  #app{position:relative;width:min(100vw,460px);height:min(100dvh,880px);overflow:hidden;background:var(--b);transition:background-color .8s;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer}
+  @media (min-width:500px) and (min-height:700px){#app{border-radius:28px;box-shadow:0 40px 120px #000c,0 0 0 1px #ffffff14}}
+
+  /* Moving colour fields */
+  .bg{position:absolute;inset:-20%;filter:blur(70px) saturate(1.3);opacity:.9}
+  .bg i{position:absolute;width:62%;aspect-ratio:1;border-radius:50%;transition:background-color 1s;animation:drift 16s ease-in-out infinite alternate}
+  .bg i:nth-child(1){background:var(--c1);top:2%;left:-6%}
+  .bg i:nth-child(2){background:var(--c2);top:38%;right:-10%;animation-duration:19s;animation-delay:-6s}
+  .bg i:nth-child(3){background:var(--c3);bottom:-4%;left:16%;width:48%;animation-duration:23s;animation-delay:-11s;opacity:.8}
+  @keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(12%,-8%) scale(1.15)}100%{transform:translate(-10%,10%) scale(.9)}}
+  .shade{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 110%,var(--b) 25%,transparent 70%),linear-gradient(180deg,#0000004d,#0000 30%)}
+  #backdrop{position:absolute;inset:0;opacity:0;transition:opacity 1s}
+  #backdrop.on{opacity:.55}
+  #backdrop img{width:100%;height:100%;object-fit:cover;transform:scale(1.08);animation:kenburns 14s ease-out forwards}
+  #backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000008c 0%,#0000 30%,var(--b) 78%)}
+  @keyframes kenburns{to{transform:scale(1.2) translateY(-2%)}}
+  #app::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:9;opacity:.09;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+  /* Top bar */
+  #bars{position:absolute;top:max(12px,env(safe-area-inset-top));left:14px;right:14px;display:flex;gap:4px;z-index:6}
+  #bars i{flex:1;height:3px;border-radius:3px;background:#ffffff38;overflow:hidden}
+  #bars b{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+  #bars .done b{width:100%}
+  #bars .run b{animation:fill var(--dur,7s) linear forwards}
+  .paused #bars .run b{animation-play-state:paused}
+  @keyframes fill{to{width:100%}}
+  .top{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 14px);left:16px;right:10px;display:flex;align-items:center;gap:8px;z-index:6}
+  .brand{font-size:.78rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;opacity:.85;margin-right:auto}
+  .icon{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:none;color:#fff;font:600 1.5rem/1 inherit;text-decoration:none;cursor:pointer}
+  .icon:hover{background:#ffffff1f}
+  .icon svg{width:20px;height:20px;fill:currentColor}
+
+  /* Slide content */
+  #slide{position:absolute;inset:0;z-index:4;padding:96px 26px calc(46px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;gap:14px;pointer-events:none}
+  #slide :is(button,a,input,form){pointer-events:auto}
+  .r{animation:rise .8s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0) * 90ms + 60ms)}
+  @keyframes rise{from{opacity:0;transform:translateY(26px) scale(.97);filter:blur(6px)}}
+  .kicker{font-size:.8rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--a)}
+  .h{font-size:clamp(1.8rem,8.5vw,2.5rem);font-weight:850;line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
+  .mega{font-size:clamp(5.2rem,30vw,9rem);font-weight:900;line-height:.85;letter-spacing:-.06em;font-variant-numeric:tabular-nums;background:linear-gradient(170deg,#fff 30%,var(--a));-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.06em;filter:drop-shadow(0 10px 40px #0006)}
+  .mega.md{font-size:clamp(3.4rem,17vw,5.4rem)}
+  .unit{font-size:1.7rem;font-weight:850;letter-spacing:-.02em;margin-top:-6px}
+  .sub{font-size:1.06rem;line-height:1.45;opacity:.85;text-wrap:pretty}
+  .sub b{color:var(--a);font-weight:800}
+  .hint{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:.8rem;opacity:.6;animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.25}}
+  .glass{background:#ffffff14;border:1px solid #ffffff24;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px}
+
+  .tiles{display:grid;gap:10px}
+  .tile{padding:16px 18px;display:flex;align-items:baseline;gap:12px}
+  .tile .n{font-size:2.6rem;font-weight:900;letter-spacing:-.04em;color:var(--a);font-variant-numeric:tabular-nums;min-width:2.2ch}
+  .tile .l{font-size:1.05rem;font-weight:700;opacity:.9}
+
+  .hero{display:flex;gap:18px;align-items:flex-end;margin:6px 0 4px}
+  .poster{position:relative;flex:none;width:128px;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:linear-gradient(150deg,var(--c1),var(--c2));box-shadow:0 22px 50px #000a,0 0 0 1px #ffffff26;transform:rotate(-3deg)}
+  .poster img{width:100%;height:100%;object-fit:cover;display:block}
+  .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:2.6rem;font-weight:900;color:#fffc}
+  .hero .rank{font-size:4.2rem;font-weight:900;line-height:.8;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:2px var(--a)}
+  .hero .t{font-size:1.55rem;font-weight:850;line-height:1.1;letter-spacing:-.02em;margin-top:8px;overflow-wrap:anywhere}
+  .meta{font-size:.95rem;opacity:.8;margin-top:6px}
+  .rows{display:flex;flex-direction:column;gap:8px}
+  .row{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 10px}
+  .row .k{width:1.4em;text-align:center;font-weight:900;font-size:1.15rem;color:var(--a)}
+  .row .poster{width:34px;border-radius:7px;transform:none;box-shadow:none}
+  .row .poster .ph{font-size:1rem}
+  .row .nm{flex:1;min-width:0;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .v{font-size:.85rem;opacity:.75;white-space:nowrap}
+
+  .gbars{display:flex;flex-direction:column;gap:10px}
+  .gbar{position:relative;height:54px;border-radius:16px;overflow:hidden;background:#ffffff12}
+  .gbar s{position:absolute;inset:0 auto 0 0;width:var(--w);background:linear-gradient(90deg,var(--c1),var(--a));border-radius:16px;transform-origin:left;animation:grow 1.2s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0) * 90ms + 250ms)}
+  .gbar:not(:first-child) s{background:linear-gradient(90deg,#ffffff33,#ffffff59)}
+  .gbar span{position:relative;display:flex;justify-content:space-between;align-items:center;height:100%;padding:0 16px;font-weight:800;font-size:1.05rem;text-shadow:0 1px 8px #0006}
+  .gbar em{font-style:normal;font-weight:700;opacity:.85;font-size:.9rem}
+  @keyframes grow{from{transform:scaleX(0)}}
+
+  .chart{display:flex;align-items:flex-end;gap:5px;height:clamp(160px,30dvh,240px);margin-top:10px}
+  .chart div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px}
+  .chart s{width:100%;height:var(--h);min-height:4px;border-radius:8px 8px 4px 4px;background:#ffffff40;transform-origin:bottom;animation:rise-bar 1s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--k) * 45ms + 300ms)}
+  .chart .peak s{background:linear-gradient(180deg,var(--a),var(--c1));box-shadow:0 0 30px var(--a)}
+  .chart small{font-size:.7rem;font-weight:700;opacity:.65}
+  .chart .peak small{opacity:1;color:var(--a)}
+  @keyframes rise-bar{from{transform:scaleY(0)}}
+
+  .clock{width:min(100%,290px);margin:6px auto 4px;display:block;overflow:visible}
+  .clock line{stroke-linecap:round;stroke-width:6.5;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .9s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--k) * 35ms + 300ms)}
+  .clock text{fill:#fff;opacity:.6;font:700 9px Inter,system-ui,sans-serif;text-anchor:middle;dominant-baseline:middle}
+  .clock .face{fill:#ffffff0f;stroke:#ffffff26}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .badge{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;padding:9px 16px;border-radius:99px;background:var(--a);color:#111;font-weight:850;font-size:1.05rem}
+
+  .card{padding:22px;display:flex;flex-direction:column;gap:16px;border-radius:26px;background:linear-gradient(160deg,#ffffff24,#ffffff0a);position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,var(--a),transparent 40%,var(--c1));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+  .card .head{display:flex;align-items:center;gap:14px}
+  .fan{display:flex;flex:none}
+  .fan .poster{width:46px;border-radius:7px;margin-left:-14px}
+  .fan .poster:first-child{margin-left:0;transform:rotate(-8deg)}
+  .fan .poster:nth-child(2){transform:rotate(2deg) translateY(-4px);z-index:1}
+  .fan .poster:nth-child(3){transform:rotate(10deg)}
+  .card .yr{font-size:2.6rem;font-weight:900;letter-spacing:-.05em;line-height:.9}
+  .card .who{font-size:.85rem;opacity:.75;font-weight:700}
+  .cells{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+  .cell small{display:block;font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.6;margin-bottom:3px}
+  .cell b{display:block;font-size:1.02rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+  .cell.wide{grid-column:1/-1}
+  .cell.wide b{font-size:2rem;font-weight:900;letter-spacing:-.03em;color:var(--a)}
+  .actions{display:flex;gap:10px;margin-top:4px}
+  .btn{flex:1;font:inherit;font-weight:800;font-size:1rem;border:0;border-radius:99px;padding:14px 18px;cursor:pointer;text-align:center;text-decoration:none;background:#fff;color:#111}
+  .btn.ghost{background:#ffffff1f;color:#fff}
+
+  .loader{display:flex;gap:10px;margin-top:8px}
+  .loader i{width:14px;height:14px;border-radius:50%;background:var(--a);animation:bounce 1s ease-in-out infinite}
+  .loader i:nth-child(2){animation-delay:.15s;background:var(--c1)}
+  .loader i:nth-child(3){animation-delay:.3s;background:var(--c3)}
+  @keyframes bounce{50%{transform:translateY(-14px);opacity:.5}}
+  form{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+  input{font:inherit;font-size:1rem;color:#fff;padding:15px 18px;border-radius:16px;border:1px solid #ffffff2e;background:#ffffff14;outline:none}
+  input::placeholder{color:#ffffff80}
+  input:focus{border-color:var(--a)}
   [hidden]{display:none!important}
+
+  @media (prefers-reduced-motion:reduce){
+    .r,.gbar s,.chart s,.bg i,#backdrop img,.hint,.loader i{animation:none!important}
+    .clock line{animation:none;stroke-dashoffset:0}
+  }
 </style>
 </head>
 <body>
-<main id="app">
-  <div id="bars"></div>
-  <a id="close" aria-label="Back to Jellyfin" title="Back to Jellyfin">&times;</a>
+<main id="app" aria-roledescription="slideshow">
+  <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div id="backdrop" aria-hidden="true"></div>
+  <div class="shade" aria-hidden="true"></div>
+  <div id="bars" aria-hidden="true"></div>
+  <div class="top">
+    <span class="brand">Wrappedarr</span>
+    <button id="pause" class="icon" type="button" aria-label="Pause" hidden></button>
+    <a id="close" class="icon" aria-label="Back to Jellyfin" title="Back to Jellyfin">&times;</a>
+  </div>
   <section id="slide" aria-live="polite"></section>
-  <nav hidden><button id="prev">Back</button><button id="next">Next</button></nav>
 </main>
 <script>
 (() => {
   const base = location.pathname.replace(/\/wrappedarr\/?$/i, '');
-  const app = document.getElementById('app'), slide = document.getElementById('slide'),
-        bars = document.getElementById('bars'), nav = document.querySelector('nav');
-  const themes = [['#1b1035','#c9ff5b'],['#3a0b2e','#ff9ecb'],['#062b33','#5bf0ff'],['#3b1a06','#ffc65b'],['#0d1f4a','#9db8ff'],['#0b3320','#7dffa8']];
-  document.getElementById('close').href = base + '/web/';
+  const $ = s => document.querySelector(s);
+  const app = $('#app'), slide = $('#slide'), bars = $('#bars'), backdrop = $('#backdrop'), pauseBtn = $('#pause');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const params = new URLSearchParams(location.search);
-  let slides = [], at = 0, token = null;
+  $('#close').href = base + '/web/';
+
+  const THEMES = [
+    { c1: '#ff2e88', c2: '#6a2bff', c3: '#ff8a00', a: '#ffe14d', b: '#12051f' },
+    { c1: '#00c8ff', c2: '#3a1cff', c3: '#00ffa3', a: '#b6ff3b', b: '#030b1f' },
+    { c1: '#ff5f2e', c2: '#ff2e63', c3: '#ffc12e', a: '#fff1a8', b: '#1f0606' },
+    { c1: '#2eff8a', c2: '#0094ff', c3: '#2effd5', a: '#e8ff5f', b: '#02140c' },
+    { c1: '#c42eff', c2: '#ff2ea6', c3: '#2e6bff', a: '#ffb3f1', b: '#14031a' },
+    { c1: '#ffd12e', c2: '#ff5c2e', c3: '#ff2e9a', a: '#ffffff', b: '#1a0c02' }
+  ];
+  const PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+  const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+
+  let slides = [], at = 0, token = null, paused = false;
 
   // All text goes in through textContent: titles come from media metadata.
-  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-  const num = n => n.toLocaleString();
-  const time = m => m >= 120 ? num(Math.round(m / 60)) + ' hours' : num(m) + ' minutes';
-  const date = s => new Date(s + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = String(text); return n; };
+  const box = (cls, ...kids) => { const n = el('div', cls); n.append(...kids.filter(k => k != null && k !== false)); return n; };
+  const num = n => Math.round(n).toLocaleString();
+  const hours = m => Math.round(m / 60);
+  const time = m => m >= 120 ? num(hours(m)) + ' h' : num(m) + ' min';
   const plural = (n, w) => num(n) + ' ' + w + (n === 1 ? '' : 's');
-  const text = (title, big, sub) => [el('h1', '', title), el('div', 'big', big), el('p', 'sub', sub)];
+  const date = s => new Date(s + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
+  const month = (i, style = 'long') => new Date(2000, i, 1).toLocaleDateString(undefined, { month: style });
+  const hourLabel = h => new Date(2000, 0, 1, h).toLocaleTimeString(undefined, { hour: 'numeric' });
+  const peak = a => a.indexOf(Math.max(...a));
+  const count = (to, fmt = num) => { const n = el('span', 'count', fmt(to)); n.dataset.to = to; n._fmt = fmt; return n; };
+  const rich = (cls, parts) => { const p = el('p', cls); parts.forEach(x => p.append(typeof x === 'string' ? x : el('b', '', x.b))); return p; };
 
-  function list(title, rows, images) {
-    const ol = el('ol');
-    rows.forEach((r, i) => {
-      const li = el('li'); li.append(el('b', '', i + 1));
-      if (images && r.itemId) {
-        const img = el('img'); img.alt = ''; img.onerror = () => img.remove();
-        img.src = `${base}/Items/${encodeURIComponent(r.itemId)}/Images/Primary?maxHeight=160`;
-        li.append(img);
-      }
-      const box = el('div'); box.append(el('span', '', r.name), el('small', '', time(r.minutes))); li.append(box); ol.append(li);
+  const imageUrl = (id, type, w) => `${base}/Items/${encodeURIComponent(id)}/Images/${type}?maxWidth=${w}&quality=90`;
+  function poster(item, cls = 'poster', w = 360) {
+    const wrap = el('div', cls);
+    const placeholder = () => wrap.replaceChildren(el('span', 'ph', ((item && item.name) || '?').trim().charAt(0).toUpperCase() || '?'));
+    if (!item || !item.itemId) { placeholder(); return wrap; }
+    const img = el('img'); img.alt = ''; img.decoding = 'async'; img.onerror = placeholder; img.src = imageUrl(item.itemId, 'Primary', w);
+    wrap.append(img);
+    return wrap;
+  }
+  function setBackdrop(id) {
+    backdrop.classList.remove('on');
+    const token = Symbol(); setBackdrop.current = token;
+    if (!id) { setTimeout(() => { if (setBackdrop.current === token) backdrop.replaceChildren(); }, 1000); return; }
+    const img = el('img'); img.alt = '';
+    let tried = false;
+    img.onload = () => { if (setBackdrop.current !== token) return; backdrop.replaceChildren(img); backdrop.classList.add('on'); };
+    img.onerror = () => { if (!tried) { tried = true; img.src = imageUrl(id, 'Primary', 900); } };
+    img.src = imageUrl(id, 'Backdrop', 1100);
+  }
+
+  function personality(byHour) {
+    const h = peak(byHour);
+    if (h <= 4 || h >= 23) return ['Night Owl', 'Your screen glowed long after midnight.'];
+    if (h <= 11) return ['Early Bird', 'You liked to start the day with something good.'];
+    if (h <= 16) return ['Afternoon Lounger', 'Daytime viewing was your thing.'];
+    if (h <= 19) return ['Golden-Hour Viewer', 'You pressed play as the day wound down.'];
+    return ['Prime-Time Regular', 'Evenings were your time.'];
+  }
+
+  // ---- Slides ----
+  function makeSlides(d, who) {
+    const s = [];
+    const add = (t, build, extra = {}) => s.push({ t, build, dur: 7000, ...extra });
+    const [persona, personaText] = personality(d.minutesByHour);
+    const peakMonth = peak(d.minutesByMonth);
+
+    add(0, () => [
+      el('p', 'kicker', who.name ? `Hey ${who.name}` : 'Hey there'),
+      el('div', 'mega', d.year),
+      el('h1', 'h', who.server ? `Your year on ${who.server}, wrapped.` : 'Your year on Jellyfin, wrapped.'),
+      el('p', 'hint', 'Tap to continue · hold to pause')
+    ], { dur: 5500 });
+
+    add(1, () => [
+      el('p', 'kicker', 'This year you watched'),
+      el('div', 'mega', '').appendChild(count(hours(d.totalMinutes))).parentNode,
+      el('div', 'unit', 'hours'),
+      rich('sub', ['That is ', { b: (d.totalMinutes / 1440).toFixed(1) + ' full days' }, ' of watching, across ', { b: plural(d.activeDays, 'day') }, '.'])
+    ]);
+
+    add(2, () => {
+      const tile = (n, label) => { const t = box('tile glass', null); const v = el('span', 'n'); v.append(count(n)); t.append(v, el('span', 'l', label)); return t; };
+      return [
+        el('p', 'kicker', 'By the numbers'),
+        el('h1', 'h', 'A lot of pressing play.'),
+        box('tiles', tile(d.episodes, d.episodes === 1 ? 'episode' : 'episodes'), tile(d.shows, d.shows === 1 ? 'show' : 'shows'), tile(d.movies, d.movies === 1 ? 'movie' : 'movies'))
+      ];
     });
-    return [el('h1', '', title), ol];
-  }
 
-  function chart(title, values, labels, sub) {
-    const c = el('div', 'chart'), max = Math.max(...values, 1);
-    values.forEach((v, i) => { const d = el('div'); d.style.height = (v / max * 100) + '%'; d.title = `${labels(i)}: ${time(v)}`; c.append(d); });
-    const axis = el('div', 'axis'); axis.append(el('span', '', labels(0)), el('span', '', labels(values.length - 1)));
-    return [el('h1', '', title), c, axis, el('p', 'sub', sub)];
-  }
+    if (d.first) add(3, () => [
+      el('p', 'kicker', 'It all started on'),
+      el('div', 'mega md', date(d.first.date)),
+      el('p', 'sub', 'with'),
+      el('h1', 'h', d.first.title)
+    ]);
 
-  function makeSlides(d) {
-    const month = i => new Date(2000, i, 1).toLocaleDateString(undefined, { month: 'short' });
-    const hour = i => String(i).padStart(2, '0') + ':00';
-    const peak = a => a.indexOf(Math.max(...a));
-    const s = [text('Your year on Jellyfin', d.year, 'Tap Next to unwrap.')];
-    s.push(text('You watched for', num(Math.round(d.totalMinutes / 60)) + ' h', `That is ${plural(d.totalMinutes, 'minute')} over ${plural(d.activeDays, 'day')}.`));
-    s.push(text('In numbers', num(d.episodes), `${d.episodes === 1 ? 'episode' : 'episodes'} from ${plural(d.shows, 'show')}, plus ${plural(d.movies, 'movie')}.`));
-    if (d.first) s.push(text('It all started on', date(d.first.date), d.first.title));
-    if (d.topShows.length) s.push(list('Your top shows', d.topShows, true));
-    if (d.topMovies.length) s.push(list('Your top movies', d.topMovies, true));
-    if (d.topGenres.length) s.push(list('Your top genres', d.topGenres));
-    if (d.longestBinge) s.push(text('Biggest binge', d.longestBinge.episodes, `episodes of ${d.longestBinge.show} on ${date(d.longestBinge.date)}.`));
-    if (d.busiestDay) s.push(text('Your biggest day', date(d.busiestDay.name), `${time(d.busiestDay.minutes)} of watching.`));
-    s.push(chart('Month by month', d.minutesByMonth, month, `${month(peak(d.minutesByMonth))} was your biggest month.`));
-    s.push(chart('Around the clock', d.minutesByHour, hour, `You mostly pressed play around ${hour(peak(d.minutesByHour))}.`));
-    if (d.topDevices.length) s.push(list('Where you watched', d.topDevices));
-    const top = d.topShows[0] || d.topMovies[0];
-    s.push(text(`That was ${d.year}`, time(d.totalMinutes), [top && `Favourite: ${top.name}.`, d.topGenres[0] && `Top genre: ${d.topGenres[0].name}.`].filter(Boolean).join(' ')));
+    const top = (t, kicker, rows) => add(t, () => {
+      const [first, ...rest] = rows;
+      const info = box('', el('div', 'rank', '#1'), el('div', 't', first.name), el('div', 'meta', `${time(first.minutes)} · ${plural(first.plays, 'play')}`));
+      const list = box('rows', ...rest.map((r, i) => box('row glass r', el('span', 'k', i + 2), poster(r, 'poster', 120), el('span', 'nm', r.name), el('span', 'v', time(r.minutes)))));
+      return [el('p', 'kicker', kicker), box('hero', poster(first), info), list];
+    }, { bg: rows[0].itemId, dur: 8500 });
+    if (d.topShows.length) top(4, 'Your top shows', d.topShows);
+    if (d.topMovies.length) top(5, 'Your top movies', d.topMovies);
+
+    if (d.topGenres.length) add(0, () => {
+      const max = Math.max(...d.topGenres.map(g => g.minutes), 1);
+      return [
+        el('p', 'kicker', 'Your genre mix'),
+        el('h1', 'h', `Mostly ${d.topGenres[0].name}.`),
+        box('gbars', ...d.topGenres.map(g => {
+          const bar = el('div', 'gbar r'); const fill = el('s'); fill.style.setProperty('--w', Math.max(8, g.minutes / max * 100) + '%');
+          const label = el('span'); label.append(el('strong', '', g.name), el('em', '', Math.round(g.minutes / Math.max(d.totalMinutes, 1) * 100) + '%'));
+          bar.append(fill, label); return bar;
+        }))
+      ];
+    }, { dur: 8000 });
+
+    if (d.longestBinge) add(2, () => [
+      el('p', 'kicker', 'Biggest binge'),
+      el('div', 'mega', '').appendChild(count(d.longestBinge.episodes)).parentNode,
+      el('div', 'unit', 'episodes in one day'),
+      rich('sub', ['of ', { b: d.longestBinge.show }, ' on ', date(d.longestBinge.date), '. No regrets.'])
+    ], { bg: d.topShows.find(x => x.name === d.longestBinge.show)?.itemId });
+
+    if (d.busiestDay) add(1, () => [
+      el('p', 'kicker', 'Your biggest day'),
+      el('div', 'mega md', date(d.busiestDay.name)),
+      rich('sub', [{ b: time(d.busiestDay.minutes) }, ' of watching, across ', plural(d.busiestDay.plays, 'play'), '.'])
+    ]);
+
+    add(3, () => {
+      const max = Math.max(...d.minutesByMonth, 1);
+      const chart = box('chart r', ...d.minutesByMonth.map((m, i) => {
+        const col = el('div', i === peakMonth && m > 0 ? 'peak' : ''); const bar = el('s');
+        bar.style.setProperty('--h', (m / max * 100) + '%'); bar.style.setProperty('--k', i); bar.title = `${month(i)}: ${time(m)}`;
+        col.append(bar, el('small', '', month(i, 'narrow'))); return col;
+      }));
+      return [el('p', 'kicker', 'Month by month'), el('h1', 'h', `${month(peakMonth)} was your month.`), chart,
+        rich('sub', [{ b: time(d.minutesByMonth[peakMonth]) }, ' in ', month(peakMonth), ' alone.'])];
+    });
+
+    add(4, () => {
+      const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', '-120 -120 240 240'); svg.setAttribute('class', 'clock r'); svg.setAttribute('aria-hidden', 'true');
+      const face = document.createElementNS(NS, 'circle'); face.setAttribute('r', 42); face.setAttribute('class', 'face'); svg.append(face);
+      const max = Math.max(...d.minutesByHour, 1), top = peak(d.minutesByHour);
+      d.minutesByHour.forEach((m, h) => {
+        const a = h / 24 * Math.PI * 2 - Math.PI / 2, r1 = 52, r2 = r1 + 4 + 56 * m / max;
+        const line = document.createElementNS(NS, 'line');
+        [['x1', Math.cos(a) * r1], ['y1', Math.sin(a) * r1], ['x2', Math.cos(a) * r2], ['y2', Math.sin(a) * r2]].forEach(([k, v]) => line.setAttribute(k, v.toFixed(2)));
+        line.setAttribute('pathLength', 1); line.style.setProperty('--k', h);
+        line.setAttribute('stroke', h === top ? 'var(--a)' : 'rgba(255,255,255,.45)');
+        svg.append(line);
+      });
+      [0, 6, 12, 18].forEach(h => {
+        const a = h / 24 * Math.PI * 2 - Math.PI / 2, t = document.createElementNS(NS, 'text');
+        t.setAttribute('x', (Math.cos(a) * 30).toFixed(1)); t.setAttribute('y', (Math.sin(a) * 30).toFixed(1)); t.textContent = hourLabel(h); svg.append(t);
+      });
+      return [el('p', 'kicker', 'Around the clock'), el('h1', 'h', 'You are a'), el('div', 'badge', persona), svg,
+        rich('sub', [personaText, ' Peak time: ', { b: hourLabel(top) }, '.'])];
+    }, { dur: 8000 });
+
+    if (d.topDevices.length) add(5, () => [
+      el('p', 'kicker', 'Where you watched'),
+      el('h1', 'h', `Mostly on ${d.topDevices[0].name}.`),
+      box('rows', ...d.topDevices.map((r, i) => box('row glass r', el('span', 'k', i + 1), el('span', 'nm', r.name), el('span', 'v', time(r.minutes)))))
+    ]);
+
+    add(0, () => {
+      const favs = [...d.topShows.slice(0, 2), ...d.topMovies.slice(0, 1)].slice(0, 3);
+      const cell = (label, value, wide) => value ? box('cell' + (wide ? ' wide' : ''), el('small', '', label), el('b', '', value)) : null;
+      const replay = el('button', 'btn', 'Watch again'); replay.type = 'button'; replay.onclick = () => show(0);
+      const back = el('a', 'btn ghost', 'Back to Jellyfin'); back.href = base + '/web/';
+      const head = box('head', favs.length ? box('fan', ...favs.map(f => poster(f, 'poster', 120))) : null,
+        box('', el('div', 'yr', d.year), el('div', 'who', (who.name ? who.name + ' · ' : '') + 'Wrappedarr')));
+      return [
+        box('card glass', head, box('cells',
+          cell('Watch time', `${num(hours(d.totalMinutes))} hours`, true),
+          cell('Top show', d.topShows[0]?.name), cell('Top movie', d.topMovies[0]?.name),
+          cell('Top genre', d.topGenres[0]?.name), cell('You are a', persona),
+          cell('Biggest binge', d.longestBinge && `${d.longestBinge.episodes} × ${d.longestBinge.show}`),
+          cell('Best month', month(peakMonth)))),
+        box('actions', replay, back)
+      ];
+    }, { bg: d.topShows[0]?.itemId || d.topMovies[0]?.itemId, last: true });
+
     return s;
+  }
+
+  // ---- Player ----
+  function applyTheme(i) { const t = THEMES[i % THEMES.length]; for (const k in t) app.style.setProperty('--' + k, t[k]); }
+
+  function animateCounts() {
+    if (reduce) return;
+    slide.querySelectorAll('[data-to]').forEach(n => {
+      const to = +n.dataset.to, fmt = n._fmt || num, start = performance.now() + 250, dur = 1500;
+      n.textContent = fmt(0);
+      const step = t => {
+        if (!n.isConnected) return;
+        const p = Math.max(0, Math.min(1, (t - start) / dur));
+        n.textContent = fmt(to * (1 - Math.pow(1 - p, 4)));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
   }
 
   function show(i) {
     at = Math.max(0, Math.min(slides.length - 1, i));
-    const [bg, fg] = themes[at % themes.length];
-    app.style.setProperty('--bg', bg); app.style.setProperty('--fg', fg);
-    slide.replaceChildren(...slides[at]);
-    slide.style.animation = 'none'; void slide.offsetWidth; slide.style.animation = '';
-    [...bars.children].forEach((b, n) => b.className = n <= at ? 'on' : '');
-    document.getElementById('prev').disabled = at === 0;
-    document.getElementById('next').textContent = at === slides.length - 1 ? 'Replay' : 'Next';
+    const s = slides[at];
+    applyTheme(s.t);
+    setBackdrop(s.bg);
+    slide.replaceChildren(...s.build());
+    [...slide.children].forEach(n => n.classList.add('r'));
+    slide.querySelectorAll('.r').forEach((n, k) => n.style.setProperty('--i', k));
+    animateCounts();
+    bars.style.setProperty('--dur', s.dur + 'ms');
+    [...bars.children].forEach((b, n) => {
+      b.className = n < at || (n === at && s.last) ? 'done' : n === at ? 'run' : '';
+      const f = b.firstChild; f.style.animation = 'none'; void f.offsetWidth; f.style.animation = '';
+    });
+    app.setAttribute('aria-label', `Slide ${at + 1} of ${slides.length}`);
+  }
+  const next = () => { if (at < slides.length - 1) show(at + 1); };
+
+  function setPaused(v) {
+    paused = v;
+    app.classList.toggle('paused', v);
+    pauseBtn.innerHTML = v ? PLAY : PAUSE;
+    pauseBtn.setAttribute('aria-label', v ? 'Play' : 'Pause');
   }
 
-  const message = (title, sub, ...more) => slide.replaceChildren(el('h1', '', title), el('p', 'sub', sub || ''), ...more);
+  bars.addEventListener('animationend', e => { if (e.target.parentElement.classList.contains('run')) next(); });
 
-  async function load() {
-    message('Wrapping up…', 'Gathering your year. A long history can take a minute.');
+  // Tap the left third to go back, anywhere else to go forward; hold to pause.
+  let downAt = 0, holdTimer = 0;
+  app.addEventListener('pointerdown', e => {
+    if (!slides.length || e.button > 0 || e.target.closest('button,a,input,form')) return;
+    downAt = performance.now();
+    holdTimer = setTimeout(() => app.classList.add('paused'), 200);
+  });
+  const release = (e, cancel) => {
+    if (!downAt) return;
+    clearTimeout(holdTimer);
+    const held = performance.now() - downAt; downAt = 0;
+    app.classList.toggle('paused', paused);
+    if (cancel || held >= 250) return;
+    const r = app.getBoundingClientRect();
+    if (e.clientX - r.left < r.width / 3) show(at - 1); else next();
+  };
+  app.addEventListener('pointerup', e => release(e, false));
+  app.addEventListener('pointercancel', e => release(e, true));
+  pauseBtn.onclick = () => setPaused(!paused);
+  addEventListener('keydown', e => {
+    if (!slides.length || e.target.closest('input')) return;
+    if (e.key === 'ArrowRight') next();
+    else if (e.key === 'ArrowLeft') show(at - 1);
+    else if (e.key === ' ') { e.preventDefault(); setPaused(!paused); }
+  });
+  document.addEventListener('visibilitychange', () => app.classList.toggle('paused', document.hidden || paused));
+
+  // ---- Loading and sign-in ----
+  function screen(theme, ...nodes) {
+    slides = []; bars.replaceChildren(); pauseBtn.hidden = true; setBackdrop(null); applyTheme(theme);
+    slide.replaceChildren(...nodes.filter(Boolean));
+    [...slide.children].forEach((n, k) => { n.classList.add('r'); n.style.setProperty('--i', k); });
+  }
+  const message = (title, sub) => screen(2, el('p', 'kicker', 'Wrappedarr'), el('h1', 'h', title), el('p', 'sub', sub || ''));
+
+  const auth = () => ({ Authorization: `MediaBrowser Token="${token}"` });
+  async function load(server) {
+    screen(0, el('p', 'kicker', 'Wrappedarr'), el('h1', 'h', 'Wrapping up your year…'), el('p', 'sub', 'A long history can take a minute.'), box('loader', el('i'), el('i'), el('i')));
     const q = new URLSearchParams({ tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
     if (params.get('year')) q.set('year', params.get('year'));
-    const res = await fetch(`${base}/Wrappedarr/Data?${q}`, { headers: { Authorization: `MediaBrowser Token="${token}"` } });
+    const [res, me] = await Promise.all([
+      fetch(`${base}/Wrappedarr/Data?${q}`, { headers: auth() }),
+      fetch(`${base}/Users/Me`, { headers: auth() }).then(r => r.ok ? r.json() : {}).catch(() => ({}))
+    ]);
     if (res.status === 401) return login();
     const body = await res.json().catch(() => ({}));
     if (!res.ok) return message('No wrap yet', body.detail || `Request failed (${res.status}).`);
@@ -128,15 +443,14 @@
       ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k[0].toLowerCase() + k.slice(1), camel(x)])) : v;
     const data = camel(body);
     if (!data.totalMinutes) return message('Nothing to wrap', `No movies or episodes found for ${data.year}.`);
-    slides = makeSlides(data);
-    bars.replaceChildren(...slides.map(() => el('i')));
-    nav.hidden = false; show(0);
+    slides = makeSlides(data, { name: me.Name, server });
+    bars.replaceChildren(...slides.map(() => { const i = el('i'); i.append(el('b')); return i; }));
+    pauseBtn.hidden = false; setPaused(false); show(0);
   }
 
-  function login(error) {
-    nav.hidden = true; bars.replaceChildren();
-    const form = el('form'), user = el('input'), pass = el('input'), go = el('button', '', 'Sign in');
-    user.placeholder = 'Username'; user.autocomplete = 'username'; user.required = true;
+  function login(error, server) {
+    const form = el('form'), user = el('input'), pass = el('input'), go = el('button', 'btn', 'Sign in');
+    user.placeholder = 'Username'; user.autocomplete = 'username'; user.required = true; user.autocapitalize = 'none';
     pass.placeholder = 'Password'; pass.type = 'password'; pass.autocomplete = 'current-password';
     form.append(user, pass, go);
     form.onsubmit = async e => {
@@ -144,30 +458,30 @@
       try {
         const res = await fetch(`${base}/Users/AuthenticateByName`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'MediaBrowser Client="Wrappedarr", Device="Browser", DeviceId="wrappedarr-web", Version="0.1.0"' },
+          headers: { 'Content-Type': 'application/json', Authorization: 'MediaBrowser Client="Wrappedarr", Device="Browser", DeviceId="wrappedarr-web", Version="0.3.0"' },
           body: JSON.stringify({ Username: user.value, Pw: pass.value })
         });
-        if (!res.ok) return login('Wrong username or password.');
+        if (!res.ok) return login('Wrong username or password.', server);
         token = (await res.json()).AccessToken;
-        await load();
-      } catch { login('Could not reach the server.'); }
+        await load(server);
+      } catch { login('Could not reach the server.', server); }
     };
-    message('Your Wrappedarr', error || 'Sign in with your Jellyfin account.', form);
+    screen(4, el('p', 'kicker', 'Wrappedarr'), el('h1', 'h', 'Your year is ready.'), el('p', 'sub', error || 'Sign in with your Jellyfin account to unwrap it.'), form);
+    user.focus();
   }
 
   // Reuse the Jellyfin web session if this browser already has one for this server.
   async function start() {
+    let server = '';
     try {
       const info = await (await fetch(`${base}/System/Info/Public`)).json();
+      server = info.ServerName || '';
       const saved = JSON.parse(localStorage.getItem('jellyfin_credentials') || '{}');
       token = (saved.Servers || []).find(s => s.Id === info.Id && s.AccessToken)?.AccessToken || null;
     } catch { token = null; }
-    if (token) await load(); else login();
+    if (token) await load(server); else login(null, server);
   }
 
-  document.getElementById('prev').onclick = () => show(at - 1);
-  document.getElementById('next').onclick = () => show(at === slides.length - 1 ? 0 : at + 1);
-  addEventListener('keydown', e => { if (!slides.length) return; if (e.key === 'ArrowRight') show(at + 1); if (e.key === 'ArrowLeft') show(at - 1); });
   start().catch(() => message('Something went wrong', 'Reload the page to try again.'));
 })();
 </script>

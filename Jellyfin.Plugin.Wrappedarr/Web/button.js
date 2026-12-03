@@ -1,81 +1,87 @@
-// Adds a Wrappedarr button to the top left of jellyfin-web, before the libraries.
+// Adds a Wrappedarr entry to jellyfin-web's library bar and side menu.
+// Like the Watch Order plugin, it copies one of Jellyfin's own links and relabels it,
+// so it picks up the app's styling and any custom theme.
 (() => {
+  const LABEL = 'Wrappedarr';
+  const ICON = 'auto_awesome';
+  const ATTR = 'data-wrappedarr';
   const target = new URL('../Wrappedarr', document.currentScript.src).pathname;
+  const FAVOURITES = 'a[href="#/home?tab=1"]';
 
-  function make(tag, className, label) {
-    const b = document.createElement(tag);
-    if (tag === 'a') b.href = target;
-    else { b.type = 'button'; b.onclick = () => location.assign(target); }
-    b.className = 'wrappedarrButton ' + className;
-    b.title = 'Wrappedarr';
-    b.setAttribute('aria-label', 'Wrappedarr');
-    const icon = document.createElement('span');
-    icon.className = 'material-icons history';
-    icon.setAttribute('aria-hidden', 'true');
-    if (label) {
-      const wrap = document.createElement('span');
-      wrap.className = 'MuiButton-icon MuiButton-startIcon';
-      wrap.append(icon);
-      b.append(wrap, 'Wrappedarr');
-    } else {
-      b.append(icon);
+  function iconNode() {
+    const i = document.createElement('span');
+    i.className = 'material-icons ' + ICON;
+    i.setAttribute('aria-hidden', 'true');
+    i.style.fontSize = 'inherit';
+    return i;
+  }
+
+  function relabel(link, iconHost, labelHost) {
+    iconHost.replaceChildren(iconNode());
+    labelHost.textContent = LABEL;
+    link.href = target;
+    link.title = LABEL;
+    link.removeAttribute('id');
+    link.removeAttribute('aria-current');
+    link.removeAttribute('role');
+    link.classList.remove('Mui-selected', 'Mui-focusVisible', 'navMenuOption-selected', 'MuiButton-colorPrimary');
+    link.style.color = '';
+  }
+
+  // Library bar (Jellyfin 12, wide screens): straight after Favourites, before the libraries.
+  function ensureBar() {
+    const favourites = document.querySelector('.MuiAppBar-root .MuiToolbar-root ' + FAVOURITES);
+    const bar = favourites?.parentElement;
+    if (!bar) return;
+    let entry = bar.querySelector(`[${ATTR}="bar"]`);
+    if (!entry) {
+      // Copy an unselected link from Favourites onwards; the server name button before it is styled differently.
+      const links = [...bar.children];
+      const template = links.slice(links.indexOf(favourites)).find(a => a.matches('a.MuiButton-root.MuiButton-colorInherit')) || favourites;
+      entry = template.cloneNode(true);
+      const icon = entry.querySelector('.MuiButton-startIcon');
+      if (!icon) return;
+      [...entry.childNodes].filter(n => n !== icon && !n.classList?.contains('MuiTouchRipple-root')).forEach(n => n.remove());
+      const label = document.createTextNode('');
+      icon.after(label);
+      relabel(entry, icon, { set textContent(v) { label.textContent = v; } });
+      entry.classList.remove('MuiButton-colorPrimary');
+      entry.classList.add('MuiButton-colorInherit');
+      entry.setAttribute(ATTR, 'bar');
     }
-    return b;
+    if (favourites.nextElementSibling !== entry) favourites.after(entry);
   }
 
-  // Jellyfin 12 header. The user menu button only exists while signed in.
-  function syncModern(toolbar) {
-    let b = toolbar.querySelector('.wrappedarrButton');
-    const user = toolbar.querySelector('button[aria-controls="app-user-menu"]');
-    if (!user) { b?.remove(); return; }
-
-    // Wide screens show the server button followed by the library links.
-    const server = toolbar.querySelector('a.MuiButton-root[href="#/"]');
-    const mode = server ? 'text' : 'icon';
-    if (b && b.dataset.mode !== mode) { b.remove(); b = null; }
-    if (!b) {
-      b = make(server ? 'a' : 'button', '', Boolean(server));
-      b.dataset.mode = mode;
-      if (server) {
-        server.after(b);
-      } else {
-        // Narrow screens: keep it on the left, ahead of the right-hand button group.
-        b.style.cssText = 'background:none;border:0;color:inherit;cursor:pointer;padding:8px';
-        toolbar.insertBefore(b, user.parentElement.previousElementSibling);
-      }
+  // Side menu (narrow screens and the classic layout): an item under Favourites.
+  function ensureMenu() {
+    const modernFav = document.querySelector('.MuiDrawer-root ' + FAVOURITES);
+    const legacyFav = !modernFav && document.querySelector('.mainDrawer a.navMenuOption[href*="home"][href*="tab=1"]');
+    const fav = modernFav || legacyFav;
+    const item = modernFav ? fav.closest('li') : fav;
+    if (!item?.parentElement) return;
+    let entry = item.parentElement.querySelector(`[${ATTR}="menu"]`);
+    if (!entry) {
+      entry = item.cloneNode(true);
+      const link = modernFav ? entry.querySelector('a') : entry;
+      const icon = modernFav ? entry.querySelector('.MuiListItemIcon-root') : entry.querySelector('.navMenuOptionIcon');
+      const text = modernFav ? entry.querySelector('.MuiListItemText-primary, .MuiTypography-root') : entry.querySelector('.navMenuOptionText');
+      if (!link || !icon || !text) return;
+      relabel(link, icon, text);
+      entry.setAttribute(ATTR, 'menu');
     }
-    if (!server) return;
-
-    // Borrow the look of a library link that is not highlighted, so themes apply to it too.
-    const model = [...server.parentElement.querySelectorAll(':scope > .MuiButton-root:not(.wrappedarrButton)')]
-      .find(n => n !== server && !n.classList.contains('MuiButton-colorPrimary'));
-    const className = 'wrappedarrButton ' + (model ? model.className : server.className);
-    if (b.className !== className) b.className = className;
-    const modelIcon = model?.querySelector('.MuiButton-startIcon');
-    const icon = b.querySelector('.MuiButton-startIcon');
-    if (modelIcon && icon.className !== modelIcon.className) icon.className = modelIcon.className;
+    if (item.nextElementSibling !== entry) item.after(entry);
   }
 
-  // Classic header
-  function syncClassic(header) {
-    const left = header.querySelector('.headerLeft');
-    const user = header.querySelector('.headerUserButton');
-    if (!left || !user) return;
-    let b = left.querySelector('.wrappedarrButton');
-    if (!b) {
-      b = make('button', 'headerButton headerButtonLeft paper-icon-button-light', false);
-      left.insertBefore(b, left.querySelector('.pageTitle'));
-    }
-    // The user button is hidden while signed out; follow it.
-    const hidden = user.classList.contains('hide');
-    if (b.classList.contains('hide') !== hidden) b.classList.toggle('hide', hidden);
+  let scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      try { ensureBar(); ensureMenu(); } catch (e) { console.warn('[Wrappedarr]', e); }
+    });
   }
 
-  function sync() {
-    document.querySelectorAll('.MuiToolbar-root').forEach(syncModern);
-    document.querySelectorAll('.headerTop').forEach(syncClassic);
-  }
-
-  new MutationObserver(sync).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-  sync();
+  new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+  schedule();
 })();
