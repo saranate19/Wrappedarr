@@ -115,8 +115,9 @@
       function normalise(t) {
         t.style = STYLES.some(function (s) { return s.id === t.style; }) ? t.style : 'aurora';
         t.slides = Array.isArray(t.slides) ? t.slides.filter(function (s) { return s && (s.type === 'custom' || builtinInfo[s.type]); }) : [];
+        var empty = t.slides.length === 0;
         BUILTIN.forEach(function (b) {
-          if (!t.slides.some(function (s) { return s.type === b[0]; })) t.slides.push({ type: b[0], enabled: !t.slides.length });
+          if (!t.slides.some(function (s) { return s.type === b[0]; })) t.slides.push({ type: b[0], enabled: empty });
         });
         if (t.slides.every(function (s) { return s.enabled === false; })) t.slides.forEach(function (s) { s.enabled = true; });
         return t;

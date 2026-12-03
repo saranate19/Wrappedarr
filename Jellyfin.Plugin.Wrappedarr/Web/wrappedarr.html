@@ -161,7 +161,8 @@
   /* ===== Editorial: a printed magazine ===== */
   [data-style=editorial]{--font:Georgia,"Iowan Old Style","Times New Roman",serif;--grain:.35;--bd-opacity:.3;--bd-filter:grayscale(1) contrast(1.15)}
   [data-style=editorial]::after{mix-blend-mode:multiply}
-  [data-style=editorial] .bg,[data-style=editorial] .shade,[data-style=editorial] .brand{display:none}
+  [data-style=editorial] .bg,[data-style=editorial] .shade{display:none}
+  [data-style=editorial] .brand{visibility:hidden}
   [data-style=editorial] #backdrop::after{background:linear-gradient(180deg,var(--b) 0%,#0000 25%,var(--b) 70%)}
   .mast{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 22px);left:22px;right:60px;border-bottom:3px double var(--fg);padding-bottom:6px}
   .mast b{display:block;font:italic 900 1.45rem/1 Georgia,serif;letter-spacing:-.01em}
