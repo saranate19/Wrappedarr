@@ -2,7 +2,39 @@
 <html>
 <head><meta charset="utf-8"><title>Wrappedarr</title></head>
 <body>
-<div id="WrappedarrConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+<div id="WrappedarrConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-select">
+  <style>
+    #WrappedarrConfigPage .wa-section{margin:2em 0 1em}
+    #WrappedarrConfigPage .wa-bar{display:flex;flex-wrap:wrap;gap:.6em;align-items:center;margin:.8em 0}
+    #WrappedarrConfigPage .wa-bar label{opacity:.8}
+    #WrappedarrConfigPage select,#WrappedarrConfigPage .wa-in{font:inherit;color:inherit;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:.3em;padding:.45em .6em}
+    #WrappedarrConfigPage select option{color:#000}
+    #WrappedarrConfigPage .wa-btn{font:inherit;color:inherit;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:.3em;padding:.45em .8em;cursor:pointer}
+    #WrappedarrConfigPage .wa-btn:hover{background:rgba(255,255,255,.18)}
+    #WrappedarrConfigPage .wa-btn.primary{background:#00a4dc;border-color:#00a4dc;color:#fff}
+    #WrappedarrConfigPage .wa-btn.danger{border-color:rgba(255,90,90,.6);color:#ff8a8a}
+    #WrappedarrConfigPage .wa-btn:disabled{opacity:.35;cursor:default}
+    #WrappedarrConfigPage .wa-styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6em;margin:.6em 0 1.2em}
+    #WrappedarrConfigPage .wa-style{border:2px solid transparent;border-radius:.5em;padding:.6em;cursor:pointer;background:rgba(255,255,255,.05);text-align:left;color:inherit;font:inherit}
+    #WrappedarrConfigPage .wa-style.on{border-color:#00a4dc;background:rgba(0,164,220,.15)}
+    #WrappedarrConfigPage .wa-swatch{height:54px;border-radius:.3em;margin-bottom:.5em;display:grid;place-items:center;font-weight:900;font-size:1.3em}
+    #WrappedarrConfigPage .wa-style small{display:block;opacity:.7;margin-top:.2em;line-height:1.3}
+    #WrappedarrConfigPage .wa-slides{display:flex;flex-direction:column;gap:.4em}
+    #WrappedarrConfigPage .wa-slide{background:rgba(255,255,255,.05);border-radius:.4em;padding:.5em .7em}
+    #WrappedarrConfigPage .wa-slide.off{opacity:.55}
+    #WrappedarrConfigPage .wa-head{display:flex;flex-wrap:wrap;gap:.5em;align-items:center}
+    #WrappedarrConfigPage .wa-head .wa-name{flex:1;min-width:10em;font-weight:600}
+    #WrappedarrConfigPage .wa-head .wa-name small{font-weight:400;opacity:.65;margin-left:.4em}
+    #WrappedarrConfigPage .wa-dur{width:4.5em}
+    #WrappedarrConfigPage .wa-custom{display:grid;grid-template-columns:1fr 1fr;gap:.6em;margin-top:.7em}
+    #WrappedarrConfigPage .wa-custom label{display:flex;flex-direction:column;gap:.25em;font-size:.9em}
+    #WrappedarrConfigPage .wa-custom .wide{grid-column:1/-1}
+    #WrappedarrConfigPage .wa-custom textarea{min-height:4.5em;resize:vertical}
+    #WrappedarrConfigPage .wa-help{font-size:.9em;opacity:.8;line-height:1.6}
+    #WrappedarrConfigPage .wa-help code{background:rgba(255,255,255,.1);padding:0 .3em;border-radius:.2em;margin-right:.2em}
+    #WrappedarrConfigPage .wa-json{width:100%;min-height:14em;font-family:monospace;font-size:.85em}
+    #WrappedarrConfigPage .wa-error{color:#ff8a8a}
+  </style>
   <div data-role="content"><div class="content-primary">
     <form id="WrappedarrConfigForm">
       <h2>Wrappedarr</h2>
@@ -15,31 +47,237 @@
         <div class="fieldDescription">Starts with trr_pub_. Create it in Tracearr under Settings.</div>
       </div>
       <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="ShowMenuButton" /><span>Show Wrappedarr in the library bar and side menu</span></label>
+
+      <h2 class="wa-section">Slides</h2>
+      <div class="fieldDescription">The <b>Default</b> template is used for every year without its own template. Add a year template to give one year a different look or extra slides.</div>
+      <div id="wa-editor"></div>
+
       <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
-      <p>Users open their recap at <code>/Wrappedarr</code> on your Jellyfin address.</p>
     </form>
   </div></div>
   <script type="text/javascript">
     (function () {
-      var id = 'e29324d6-2055-4b29-9648-e6fa6bfc9ee1';
+      var pluginId = 'e29324d6-2055-4b29-9648-e6fa6bfc9ee1';
       var page = document.querySelector('#WrappedarrConfigPage');
+      var editor = page.querySelector('#wa-editor');
+
+      var STYLES = [
+        { id: 'aurora', name: 'Aurora', text: 'Glowing colour fields and frosted glass.', swatch: 'background:linear-gradient(135deg,#ff2e88,#6a2bff 55%,#ff8a00);color:#ffe14d', mark: 'Aa' },
+        { id: 'neon', name: 'Neon', text: 'Synthwave grid, glowing type and scanlines.', swatch: 'background:linear-gradient(#0a0014 55%,#ff00c8);color:#00f0ff;text-shadow:0 0 8px #00f0ff;font-family:monospace', mark: 'Aa' },
+        { id: 'editorial', name: 'Editorial', text: 'A printed magazine: serif type on paper.', swatch: 'background:#f4efe6;color:#c8281d;font-family:Georgia,serif;font-style:italic;font-weight:400;border-top:3px double #16130f', mark: 'Aa' },
+        { id: 'pop', name: 'Pop', text: 'Flat colour, thick outlines, hard shadows.', swatch: 'background:#ffe600;color:#ff2e63;-webkit-text-stroke:1.5px #111;text-shadow:3px 3px 0 #111;font-family:Arial Black,sans-serif', mark: 'Aa' },
+        { id: 'cinema', name: 'Cinema', text: 'Film strip, gold titles, centred credits.', swatch: 'background:#0b0907;color:#d9b25f;font-family:Didot,Georgia,serif;font-weight:400;letter-spacing:.1em;border-left:6px dashed #333;border-right:6px dashed #333', mark: 'Aa' }
+      ];
+      var BUILTIN = [
+        ['intro', 'Intro', 'Greeting and year'],
+        ['total', 'Total watch time', 'Hours and days'],
+        ['numbers', 'By the numbers', 'Episodes, shows, movies'],
+        ['first', 'First watch', 'First thing played that year'],
+        ['topShows', 'Top shows', 'Top 5 with posters'],
+        ['topMovies', 'Top movies', 'Top 5 with posters'],
+        ['genres', 'Genres', 'Genre mix bars'],
+        ['binge', 'Biggest binge', 'Most episodes in one day'],
+        ['busiestDay', 'Biggest day', 'Most watched day'],
+        ['months', 'Month by month', 'Bar chart'],
+        ['clock', 'Around the clock', '24-hour chart and personality'],
+        ['devices', 'Devices', 'Where you watched'],
+        ['summary', 'Summary card', 'Everything in one card']
+      ];
+      var builtinInfo = {};
+      BUILTIN.forEach(function (b) { builtinInfo[b[0]] = b; });
+      var PLACEHOLDERS = ['name', 'server', 'year', 'hours', 'minutes', 'days', 'activeDays', 'episodes', 'shows', 'movies', 'topShow', 'topMovie', 'topGenre', 'topDevice', 'persona', 'bestMonth', 'bingeShow', 'bingeEpisodes', 'firstTitle', 'busiestDay'];
+
+      var templates = [], current = 0, open = {}, config = null;
+
+      function h(tag, props) {
+        var n = document.createElement(tag);
+        Object.keys(props || {}).forEach(function (k) {
+          if (k === 'text') n.textContent = props[k];
+          else if (k === 'class') n.className = props[k];
+          else if (k === 'style') n.setAttribute('style', props[k]);
+          else if (k.indexOf('on') === 0) n.addEventListener(k.slice(2), props[k]);
+          else if (k in n) n[k] = props[k];
+          else n.setAttribute(k, props[k]);
+        });
+        for (var i = 2; i < arguments.length; i++) {
+          var kid = arguments[i];
+          if (kid == null || kid === false) continue;
+          n.append(kid);
+        }
+        return n;
+      }
+      function btn(text, onclick, cls) { return h('button', { type: 'button', class: 'wa-btn' + (cls ? ' ' + cls : ''), text: text, onclick: onclick }); }
+
+      function defaultTemplate(year) {
+        return { year: year, style: 'aurora', slides: BUILTIN.map(function (b) { return { type: b[0], enabled: true }; }) };
+      }
+      // Keeps every built-in slide in the list, switched off when missing.
+      function normalise(t) {
+        t.style = STYLES.some(function (s) { return s.id === t.style; }) ? t.style : 'aurora';
+        t.slides = Array.isArray(t.slides) ? t.slides.filter(function (s) { return s && (s.type === 'custom' || builtinInfo[s.type]); }) : [];
+        BUILTIN.forEach(function (b) {
+          if (!t.slides.some(function (s) { return s.type === b[0]; })) t.slides.push({ type: b[0], enabled: !t.slides.length });
+        });
+        if (t.slides.every(function (s) { return s.enabled === false; })) t.slides.forEach(function (s) { s.enabled = true; });
+        return t;
+      }
+      function load(json) {
+        var parsed = null;
+        try { parsed = json ? JSON.parse(json) : null; } catch (e) { parsed = null; }
+        templates = (parsed && Array.isArray(parsed.templates) ? parsed.templates : []).filter(function (t) { return t && t.year != null; });
+        if (!templates.some(function (t) { return t.year === 'default'; })) templates.unshift(defaultTemplate('default'));
+        templates.forEach(normalise);
+        sortTemplates();
+        current = 0; open = {};
+      }
+      function sortTemplates() {
+        templates.sort(function (a, b) { return a.year === 'default' ? -1 : b.year === 'default' ? 1 : b.year - a.year; });
+      }
+      function serialise() { return JSON.stringify({ templates: templates }); }
+      function tpl() { return templates[current]; }
+      function label(t) { return t.year === 'default' ? 'Default (all years)' : String(t.year); }
+
+      function render() {
+        var t = tpl();
+        var yearInput = h('input', { class: 'wa-in', type: 'number', min: 2000, max: 2100, placeholder: 'Year', style: 'width:6.5em', value: new Date().getFullYear() });
+        var picker = h('select', { onchange: function () { current = +picker.value; open = {}; render(); } });
+        templates.forEach(function (x, i) { picker.append(h('option', { value: i, text: label(x), selected: i === current })); });
+
+        var templateBar = h('div', { class: 'wa-bar' },
+          h('label', { text: 'Template' }), picker,
+          t.year !== 'default' ? btn('Delete this template', function () {
+            if (!confirm('Delete the ' + t.year + ' template?')) return;
+            templates.splice(current, 1); current = 0; render();
+          }, 'danger') : null,
+          h('span', { style: 'flex:1' }),
+          yearInput,
+          btn('Add year template', function () {
+            var y = parseInt(yearInput.value, 10);
+            if (!(y >= 2000 && y <= 2100)) return alert('Enter a year between 2000 and 2100.');
+            if (templates.some(function (x) { return x.year === y; })) return alert('There is already a template for ' + y + '.');
+            var copy = JSON.parse(JSON.stringify(t)); copy.year = y;
+            templates.push(copy); sortTemplates();
+            current = templates.indexOf(copy); open = {}; render();
+          }));
+
+        var styles = h('div', { class: 'wa-styles' });
+        STYLES.forEach(function (s) {
+          styles.append(h('button', { type: 'button', class: 'wa-style' + (t.style === s.id ? ' on' : ''), onclick: function () { t.style = s.id; render(); } },
+            h('div', { class: 'wa-swatch', style: s.swatch, text: s.mark }), h('b', { text: s.name }), h('small', { text: s.text })));
+        });
+
+        var list = h('div', { class: 'wa-slides' });
+        t.slides.forEach(function (s, i) { list.append(slideRow(t, s, i)); });
+
+        var help = h('details', { class: 'wa-help' },
+          h('summary', { text: 'Placeholders for custom slides' }),
+          h('p', { text: 'Use these in any text field of a custom slide; they are replaced with each viewer\'s own numbers:' }),
+          h.apply(null, ['p', {}].concat(PLACEHOLDERS.map(function (p) { return h('code', { text: '{' + p + '}' }); }))),
+          h('p', { text: 'Image: a web address (https://…), a path on this server (/…), or topShow / topMovie for that title\'s artwork.' }));
+
+        var jsonBox = h('textarea', { class: 'wa-in wa-json', spellcheck: false });
+        var jsonError = h('div', { class: 'wa-error' });
+        var advanced = h('details', { class: 'wa-help', ontoggle: function () { if (advanced.open) jsonBox.value = JSON.stringify({ templates: templates }, null, 2); } },
+          h('summary', { text: 'Import / export all templates as JSON' }),
+          jsonBox,
+          h('div', { class: 'wa-bar' }, btn('Apply JSON', function () {
+            try { var parsed = JSON.parse(jsonBox.value); if (!parsed || !Array.isArray(parsed.templates)) throw new Error('Expected {"templates": [...]}'); load(JSON.stringify(parsed)); render(); }
+            catch (e) { jsonError.textContent = 'Not applied: ' + e.message; }
+          }), jsonError));
+
+        var preview = function (sample) {
+          try { localStorage.setItem('wrappedarr-draft', JSON.stringify(t)); } catch (e) { /* ignore */ }
+          var y = t.year === 'default' ? new Date().getFullYear() : t.year;
+          window.open(ApiClient.getUrl('Wrappedarr') + '?draft=1&year=' + y + (sample ? '&demo=1' : ''), '_blank');
+        };
+
+        editor.replaceChildren(
+          templateBar,
+          h('h3', { text: 'Style' }), styles,
+          h('h3', { text: 'Slides' }),
+          h('div', { class: 'fieldDescription', text: 'Switch slides on or off, change their order, give a slide its own style or length, and add your own slides.' }),
+          list,
+          h('div', { class: 'wa-bar' },
+            btn('+ Add custom slide', function () {
+              var at = t.slides.findIndex(function (s) { return s.type === 'summary'; });
+              var s = { type: 'custom', enabled: true, kicker: 'A message from {server}', title: 'Thanks for watching with us, {name}!', big: '', text: 'Here is to another year of {topGenre}.', image: '', imageMode: 'backdrop' };
+              t.slides.splice(at < 0 ? t.slides.length : at, 0, s);
+              open[t.slides.indexOf(s)] = true; render();
+            }),
+            h('span', { style: 'flex:1' }),
+            btn('Preview with sample data', function () { preview(true); }, 'primary'),
+            btn('Preview with my data', function () { preview(false); })),
+          h('div', { class: 'fieldDescription', text: 'Previews show this template as it is now, even before saving.' }),
+          help, advanced);
+      }
+
+      function slideRow(t, s, i) {
+        var isCustom = s.type === 'custom';
+        var info = builtinInfo[s.type] || ['custom', 'Custom slide', ''];
+        var title = isCustom ? (s.title || s.big || s.kicker || 'Custom slide') : info[1];
+        var on = h('input', { type: 'checkbox', checked: s.enabled !== false, title: 'Show this slide', onchange: function () { s.enabled = on.checked; render(); } });
+        var style = h('select', { title: 'Style of this slide', onchange: function () { if (style.value) s.style = style.value; else delete s.style; } });
+        style.append(h('option', { value: '', text: 'Template style' }));
+        STYLES.forEach(function (x) { style.append(h('option', { value: x.id, text: x.name, selected: s.style === x.id })); });
+        var dur = h('input', { class: 'wa-in wa-dur', type: 'number', min: 2, max: 60, placeholder: 'auto', title: 'Seconds on screen', value: s.duration || '',
+          onchange: function () { var v = parseInt(dur.value, 10); if (v >= 2) s.duration = v; else delete s.duration; } });
+        var move = function (to) { var x = t.slides.splice(i, 1)[0]; t.slides.splice(to, 0, x); open = {}; render(); };
+
+        var head = h('div', { class: 'wa-head' }, on,
+          h('span', { class: 'wa-name' }, document.createTextNode(title), h('small', { text: isCustom ? 'custom' : info[2] })),
+          style, dur, h('span', { text: 's', style: 'opacity:.6' }),
+          btn('↑', function () { move(i - 1); }), btn('↓', function () { move(i + 1); }),
+          isCustom ? btn(open[i] ? 'Close' : 'Edit', function () { open[i] = !open[i]; render(); }) : null,
+          isCustom ? btn('Remove', function () { t.slides.splice(i, 1); open = {}; render(); }, 'danger') : null);
+        head.children[head.children.length - (isCustom ? 4 : 2)].disabled = i === 0;
+        head.children[head.children.length - (isCustom ? 3 : 1)].disabled = i === t.slides.length - 1;
+
+        var row = h('div', { class: 'wa-slide' + (s.enabled === false ? ' off' : '') }, head);
+        if (isCustom && open[i]) row.append(customFields(s));
+        return row;
+      }
+
+      function customFields(s) {
+        var field = function (key, name, opts) {
+          opts = opts || {};
+          var input = h(opts.area ? 'textarea' : 'input', { class: 'wa-in', value: s[key] || '', placeholder: opts.placeholder || '', oninput: function () { s[key] = input.value; } });
+          return h('label', { class: opts.wide ? 'wide' : '' }, h('span', { text: name }), input);
+        };
+        var mode = h('select', { onchange: function () { s.imageMode = mode.value; } });
+        [['backdrop', 'Full background'], ['poster', 'Poster in the slide'], ['none', 'No image']].forEach(function (m) {
+          mode.append(h('option', { value: m[0], text: m[1], selected: (s.imageMode || 'backdrop') === m[0] }));
+        });
+        return h('div', { class: 'wa-custom' },
+          field('kicker', 'Small heading', { placeholder: 'e.g. A message from {server}' }),
+          field('big', 'Big text', { placeholder: 'e.g. {hours} or ❤' }),
+          field('title', 'Title', { wide: true, placeholder: 'e.g. Thanks for watching, {name}!' }),
+          field('text', 'Text', { wide: true, area: true, placeholder: 'e.g. You spent {days} days with {topShow}.' }),
+          field('image', 'Image', { placeholder: 'https://… or topShow / topMovie' }),
+          h('label', {}, h('span', { text: 'Image shows as' }), mode));
+      }
+
       page.addEventListener('pageshow', function () {
         Dashboard.showLoadingMsg();
-        ApiClient.getPluginConfiguration(id).then(function (c) {
+        ApiClient.getPluginConfiguration(pluginId).then(function (c) {
+          config = c;
           page.querySelector('#TracearrUrl').value = c.TracearrUrl || '';
           page.querySelector('#TracearrApiKey').value = c.TracearrApiKey || '';
-          page.querySelector('#ShowMenuButton').checked = c.ShowMenuButton;
+          page.querySelector('#ShowMenuButton').checked = c.ShowMenuButton !== false;
+          load(c.TemplatesJson);
+          render();
           Dashboard.hideLoadingMsg();
         });
       });
+
       page.querySelector('#WrappedarrConfigForm').addEventListener('submit', function (e) {
         e.preventDefault();
         Dashboard.showLoadingMsg();
-        ApiClient.getPluginConfiguration(id).then(function (c) {
+        ApiClient.getPluginConfiguration(pluginId).then(function (c) {
           c.TracearrUrl = page.querySelector('#TracearrUrl').value.trim();
           c.TracearrApiKey = page.querySelector('#TracearrApiKey').value.trim();
           c.ShowMenuButton = page.querySelector('#ShowMenuButton').checked;
-          ApiClient.updatePluginConfiguration(id, c).then(Dashboard.processPluginConfigurationUpdateResult);
+          c.TemplatesJson = serialise();
+          ApiClient.updatePluginConfiguration(pluginId, c).then(Dashboard.processPluginConfigurationUpdateResult);
         });
       });
     })();

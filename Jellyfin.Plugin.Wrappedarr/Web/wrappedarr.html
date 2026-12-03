@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#07040f">
 <title>Your Wrappedarr</title>
 <style>
-  :root{--c1:#ff2e88;--c2:#6a2bff;--c3:#ff8a00;--a:#ffe14d;--b:#12051f}
+  :root{--c1:#ff2e88;--c2:#6a2bff;--c3:#ff8a00;--a:#ffe14d;--b:#12051f;--fg:#fff;--surface:#ffffff14;--line:#ffffff24;--bar:#ffffff40}
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
   body{background:#050308;color:#fff;font-family:Inter,"SF Pro Display","Segoe UI Variable Display",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;place-items:center;overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-  #app{position:relative;width:min(100vw,460px);height:min(100dvh,880px);overflow:hidden;background:var(--b);transition:background-color .8s;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer}
+  #app{position:relative;width:min(100vw,460px);height:min(100dvh,880px);overflow:hidden;background:var(--b);color:var(--fg);transition:background-color .8s,color .5s;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer;font-family:var(--font,inherit)}
   @media (min-width:500px) and (min-height:700px){#app{border-radius:28px;box-shadow:0 40px 120px #000c,0 0 0 1px #ffffff14}}
 
-  /* Moving colour fields */
+  /* Layers shared by all styles */
   .bg{position:absolute;inset:-20%;filter:blur(70px) saturate(1.3);opacity:.9}
   .bg i{position:absolute;width:62%;aspect-ratio:1;border-radius:50%;transition:background-color 1s;animation:drift 16s ease-in-out infinite alternate}
   .bg i:nth-child(1){background:var(--c1);top:2%;left:-6%}
@@ -21,42 +21,41 @@
   .bg i:nth-child(3){background:var(--c3);bottom:-4%;left:16%;width:48%;animation-duration:23s;animation-delay:-11s;opacity:.8}
   @keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(12%,-8%) scale(1.15)}100%{transform:translate(-10%,10%) scale(.9)}}
   .shade{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 110%,var(--b) 25%,transparent 70%),linear-gradient(180deg,#0000004d,#0000 30%)}
+  #deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
   #backdrop{position:absolute;inset:0;opacity:0;transition:opacity 1s}
-  #backdrop.on{opacity:.55}
-  #backdrop img{width:100%;height:100%;object-fit:cover;transform:scale(1.08);animation:kenburns 14s ease-out forwards}
+  #backdrop.on{opacity:var(--bd-opacity,.55)}
+  #backdrop img{width:100%;height:100%;object-fit:cover;transform:scale(1.08);animation:kenburns 14s ease-out forwards;filter:var(--bd-filter,none)}
   #backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000008c 0%,#0000 30%,var(--b) 78%)}
   @keyframes kenburns{to{transform:scale(1.2) translateY(-2%)}}
-  #app::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:9;opacity:.09;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  #app::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:9;opacity:var(--grain,.09);mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-  /* Top bar */
   #bars{position:absolute;top:max(12px,env(safe-area-inset-top));left:14px;right:14px;display:flex;gap:4px;z-index:6}
-  #bars i{flex:1;height:3px;border-radius:3px;background:#ffffff38;overflow:hidden}
-  #bars b{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+  #bars i{flex:1;height:3px;border-radius:3px;background:color-mix(in srgb,var(--fg) 22%,transparent);overflow:hidden}
+  #bars b{display:block;height:100%;width:0;background:var(--fg);border-radius:3px}
   #bars .done b{width:100%}
   #bars .run b{animation:fill var(--dur,7s) linear forwards}
   .paused #bars .run b{animation-play-state:paused}
   @keyframes fill{to{width:100%}}
   .top{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 14px);left:16px;right:10px;display:flex;align-items:center;gap:8px;z-index:6}
   .brand{font-size:.78rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;opacity:.85;margin-right:auto}
-  .icon{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:none;color:#fff;font:600 1.5rem/1 inherit;text-decoration:none;cursor:pointer}
-  .icon:hover{background:#ffffff1f}
+  .icon{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:none;color:inherit;font:600 1.5rem/1 system-ui,sans-serif;text-decoration:none;cursor:pointer}
+  .icon:hover{background:color-mix(in srgb,var(--fg) 12%,transparent)}
   .icon svg{width:20px;height:20px;fill:currentColor}
 
-  /* Slide content */
   #slide{position:absolute;inset:0;z-index:4;padding:96px 26px calc(46px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;gap:14px;pointer-events:none}
   #slide :is(button,a,input,form){pointer-events:auto}
   .r{animation:rise .8s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0) * 90ms + 60ms)}
   @keyframes rise{from{opacity:0;transform:translateY(26px) scale(.97);filter:blur(6px)}}
   .kicker{font-size:.8rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--a)}
-  .h{font-size:clamp(1.8rem,8.5vw,2.5rem);font-weight:850;line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
-  .mega{font-size:clamp(5.2rem,30vw,9rem);font-weight:900;line-height:.85;letter-spacing:-.06em;font-variant-numeric:tabular-nums;background:linear-gradient(170deg,#fff 30%,var(--a));-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.06em;filter:drop-shadow(0 10px 40px #0006)}
+  .h{font-size:clamp(1.8rem,8.5vw,2.5rem);font-weight:850;line-height:1.05;letter-spacing:-.025em;text-wrap:balance;overflow-wrap:anywhere}
+  .mega{font-size:clamp(5.2rem,30vw,9rem);font-weight:900;line-height:.85;letter-spacing:-.06em;font-variant-numeric:tabular-nums;background:linear-gradient(170deg,var(--fg) 30%,var(--a));-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.06em;filter:drop-shadow(0 10px 40px #0006);overflow-wrap:anywhere}
   .mega.md{font-size:clamp(3.4rem,17vw,5.4rem)}
   .unit{font-size:1.7rem;font-weight:850;letter-spacing:-.02em;margin-top:-6px}
   .sub{font-size:1.06rem;line-height:1.45;opacity:.85;text-wrap:pretty}
   .sub b{color:var(--a);font-weight:800}
   .hint{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:.8rem;opacity:.6;animation:pulse 2.4s ease-in-out infinite}
   @keyframes pulse{50%{opacity:.25}}
-  .glass{background:#ffffff14;border:1px solid #ffffff24;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px}
+  .glass{background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px}
 
   .tiles{display:grid;gap:10px}
   .tile{padding:16px 18px;display:flex;align-items:baseline;gap:12px}
@@ -66,6 +65,7 @@
   .hero{display:flex;gap:18px;align-items:flex-end;margin:6px 0 4px}
   .poster{position:relative;flex:none;width:128px;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:linear-gradient(150deg,var(--c1),var(--c2));box-shadow:0 22px 50px #000a,0 0 0 1px #ffffff26;transform:rotate(-3deg)}
   .poster img{width:100%;height:100%;object-fit:cover;display:block}
+  .poster.solo{width:min(56%,210px);align-self:center}
   .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:2.6rem;font-weight:900;color:#fffc}
   .hero .rank{font-size:4.2rem;font-weight:900;line-height:.8;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:2px var(--a)}
   .hero .t{font-size:1.55rem;font-weight:850;line-height:1.1;letter-spacing:-.02em;margin-top:8px;overflow-wrap:anywhere}
@@ -75,34 +75,34 @@
   .row .k{width:1.4em;text-align:center;font-weight:900;font-size:1.15rem;color:var(--a)}
   .row .poster{width:34px;border-radius:7px;transform:none;box-shadow:none}
   .row .poster .ph{font-size:1rem}
-  .row .nm{flex:1;min-width:0;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .nm{flex:1;min-width:0;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
   .row .v{font-size:.85rem;opacity:.75;white-space:nowrap}
 
   .gbars{display:flex;flex-direction:column;gap:10px}
-  .gbar{position:relative;height:54px;border-radius:16px;overflow:hidden;background:#ffffff12}
+  .gbar{position:relative;height:54px;border-radius:16px;overflow:hidden;background:var(--surface)}
   .gbar s{position:absolute;inset:0 auto 0 0;width:var(--w);background:linear-gradient(90deg,var(--c1),var(--a));border-radius:16px;transform-origin:left;animation:grow 1.2s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0) * 90ms + 250ms)}
-  .gbar:not(:first-child) s{background:linear-gradient(90deg,#ffffff33,#ffffff59)}
-  .gbar span{position:relative;display:flex;justify-content:space-between;align-items:center;height:100%;padding:0 16px;font-weight:800;font-size:1.05rem;text-shadow:0 1px 8px #0006}
+  .gbar:not(:first-child) s{background:var(--bar)}
+  .gbar span{position:relative;display:flex;justify-content:space-between;align-items:center;height:100%;padding:0 16px;font-weight:800;font-size:1.05rem}
   .gbar em{font-style:normal;font-weight:700;opacity:.85;font-size:.9rem}
   @keyframes grow{from{transform:scaleX(0)}}
 
   .chart{display:flex;align-items:flex-end;gap:5px;height:clamp(160px,30dvh,240px);margin-top:10px}
   .chart div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px}
-  .chart s{width:100%;height:var(--h);min-height:4px;border-radius:8px 8px 4px 4px;background:#ffffff40;transform-origin:bottom;animation:rise-bar 1s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--k) * 45ms + 300ms)}
+  .chart s{width:100%;height:var(--h);min-height:4px;border-radius:8px 8px 4px 4px;background:var(--bar);transform-origin:bottom;animation:rise-bar 1s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--k) * 45ms + 300ms)}
   .chart .peak s{background:linear-gradient(180deg,var(--a),var(--c1));box-shadow:0 0 30px var(--a)}
   .chart small{font-size:.7rem;font-weight:700;opacity:.65}
   .chart .peak small{opacity:1;color:var(--a)}
   @keyframes rise-bar{from{transform:scaleY(0)}}
 
   .clock{width:min(100%,290px);margin:6px auto 4px;display:block;overflow:visible}
-  .clock line{stroke-linecap:round;stroke-width:6.5;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .9s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--k) * 35ms + 300ms)}
-  .clock text{fill:#fff;opacity:.6;font:700 9px Inter,system-ui,sans-serif;text-anchor:middle;dominant-baseline:middle}
-  .clock .face{fill:#ffffff0f;stroke:#ffffff26}
+  .clock line{stroke:var(--bar);stroke-linecap:round;stroke-width:6.5;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .9s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--k) * 35ms + 300ms)}
+  .clock line.peak{stroke:var(--a)}
+  .clock text{fill:var(--fg);opacity:.6;font:700 9px system-ui,sans-serif;text-anchor:middle;dominant-baseline:middle}
+  .clock .face{fill:var(--surface);stroke:var(--line)}
   @keyframes draw{to{stroke-dashoffset:0}}
-  .badge{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;padding:9px 16px;border-radius:99px;background:var(--a);color:#111;font-weight:850;font-size:1.05rem}
+  .badge{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;padding:9px 16px;border-radius:99px;background:var(--a);color:var(--b);font-weight:850;font-size:1.05rem}
 
-  .card{padding:22px;display:flex;flex-direction:column;gap:16px;border-radius:26px;background:linear-gradient(160deg,#ffffff24,#ffffff0a);position:relative;overflow:hidden}
-  .card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,var(--a),transparent 40%,var(--c1));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+  .card{padding:22px;display:flex;flex-direction:column;gap:16px;border-radius:26px;position:relative;overflow:hidden}
   .card .head{display:flex;align-items:center;gap:14px}
   .fan{display:flex;flex:none}
   .fan .poster{width:46px;border-radius:7px;margin-left:-14px}
@@ -111,14 +111,14 @@
   .fan .poster:nth-child(3){transform:rotate(10deg)}
   .card .yr{font-size:2.6rem;font-weight:900;letter-spacing:-.05em;line-height:.9}
   .card .who{font-size:.85rem;opacity:.75;font-weight:700}
-  .cells{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+  .cells{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;text-align:left}
   .cell small{display:block;font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.6;margin-bottom:3px}
   .cell b{display:block;font-size:1.02rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
   .cell.wide{grid-column:1/-1}
   .cell.wide b{font-size:2rem;font-weight:900;letter-spacing:-.03em;color:var(--a)}
   .actions{display:flex;gap:10px;margin-top:4px}
-  .btn{flex:1;font:inherit;font-weight:800;font-size:1rem;border:0;border-radius:99px;padding:14px 18px;cursor:pointer;text-align:center;text-decoration:none;background:#fff;color:#111}
-  .btn.ghost{background:#ffffff1f;color:#fff}
+  .btn{flex:1;font:inherit;font-weight:800;font-size:1rem;border:0;border-radius:99px;padding:14px 18px;cursor:pointer;text-align:center;text-decoration:none;background:var(--fg);color:var(--b)}
+  .btn.ghost{background:color-mix(in srgb,var(--fg) 14%,transparent);color:var(--fg)}
 
   .loader{display:flex;gap:10px;margin-top:8px}
   .loader i{width:14px;height:14px;border-radius:50%;background:var(--a);animation:bounce 1s ease-in-out infinite}
@@ -126,22 +126,170 @@
   .loader i:nth-child(3){animation-delay:.3s;background:var(--c3)}
   @keyframes bounce{50%{transform:translateY(-14px);opacity:.5}}
   form{display:flex;flex-direction:column;gap:10px;margin-top:6px}
-  input{font:inherit;font-size:1rem;color:#fff;padding:15px 18px;border-radius:16px;border:1px solid #ffffff2e;background:#ffffff14;outline:none}
-  input::placeholder{color:#ffffff80}
+  input{font:inherit;font-size:1rem;color:var(--fg);padding:15px 18px;border-radius:16px;border:1px solid var(--line);background:var(--surface);outline:none}
+  input::placeholder{color:inherit;opacity:.5}
   input:focus{border-color:var(--a)}
   [hidden]{display:none!important}
 
+  /* ===== Aurora: glowing colour fields and frosted glass ===== */
+  [data-style=aurora] .card{background:linear-gradient(160deg,#ffffff24,#ffffff0a)}
+  [data-style=aurora] .card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,var(--a),transparent 40%,var(--c1));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+
+  /* ===== Neon: synthwave grid, glowing type, scanlines ===== */
+  [data-style=neon]{--font:"Courier New",ui-monospace,"SFMono-Regular",Menlo,monospace;--grain:.05}
+  [data-style=neon] .bg{opacity:.35}
+  [data-style=neon] .shade{background:linear-gradient(180deg,#0000 0,#0000 55%,var(--b) 100%)}
+  [data-style=neon] #deco::before{content:"";position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(0deg,#0000 0 2px,#00000059 2px 4px)}
+  .sun{position:absolute;left:50%;top:54%;width:78%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:linear-gradient(180deg,var(--c3),var(--c1) 70%);opacity:.5;-webkit-mask:linear-gradient(#000 45%,#0000 45% 49%,#000 49% 58%,#0000 58% 62%,#000 62% 70%,#0000 70% 76%,#000 76% 82%,#0000 82%);mask:linear-gradient(#000 45%,#0000 45% 49%,#000 49% 58%,#0000 58% 62%,#000 62% 70%,#0000 70% 76%,#000 76% 82%,#0000 82%);filter:drop-shadow(0 0 30px var(--c1))}
+  .grid{position:absolute;left:-60%;right:-60%;bottom:-6%;height:46%;background-image:linear-gradient(var(--c1) 2px,#0000 2px),linear-gradient(90deg,var(--c1) 2px,#0000 2px);background-size:56px 56px;transform:perspective(260px) rotateX(62deg);transform-origin:bottom;animation:gridmove 1.4s linear infinite;opacity:.55;-webkit-mask:linear-gradient(#0000,#000 55%);mask:linear-gradient(#0000,#000 55%)}
+  @keyframes gridmove{to{background-position:0 56px}}
+  [data-style=neon] .kicker{color:var(--c1);text-shadow:0 0 8px var(--c1);letter-spacing:.3em}
+  [data-style=neon] .h{text-transform:uppercase;font-weight:700;letter-spacing:.02em;text-shadow:0 0 14px var(--c2),0 0 2px #fff}
+  [data-style=neon] .mega{background:none;color:#fff;font-weight:700;letter-spacing:-.04em;text-shadow:0 0 6px #fff,0 0 18px var(--a),0 0 50px var(--a),0 0 90px var(--c1);filter:none;animation:flicker 4s infinite}
+  @keyframes flicker{0%,18%,22%,62%,64%,100%{opacity:1}20%,63%{opacity:.55}}
+  [data-style=neon] .unit,[data-style=neon] .sub b,[data-style=neon] .tile .n,[data-style=neon] .row .k{color:var(--a);text-shadow:0 0 10px var(--a)}
+  [data-style=neon] .glass{border-radius:4px;border-color:var(--a);background:#05000ccc;box-shadow:0 0 14px color-mix(in srgb,var(--a) 50%,transparent),inset 0 0 14px color-mix(in srgb,var(--a) 25%,transparent);backdrop-filter:none}
+  [data-style=neon] .poster{border-radius:4px;transform:none;box-shadow:0 0 0 2px var(--c1),0 0 30px var(--c1)}
+  [data-style=neon] .hero .rank{-webkit-text-stroke:2px var(--c1);filter:drop-shadow(0 0 8px var(--c1))}
+  [data-style=neon] .gbar{border-radius:4px}
+  [data-style=neon] .gbar s{border-radius:4px;box-shadow:0 0 20px var(--c1)}
+  [data-style=neon] .chart s{border-radius:2px}
+  [data-style=neon] .badge{border-radius:4px;box-shadow:0 0 20px var(--a);text-transform:uppercase}
+  [data-style=neon] .btn{border-radius:4px;text-transform:uppercase;letter-spacing:.1em;box-shadow:0 0 18px var(--a);background:var(--a);color:#000}
+  [data-style=neon] .btn.ghost{background:none;color:var(--a);box-shadow:inset 0 0 0 2px var(--a)}
+
+  /* ===== Editorial: a printed magazine ===== */
+  [data-style=editorial]{--font:Georgia,"Iowan Old Style","Times New Roman",serif;--grain:.35;--bd-opacity:.3;--bd-filter:grayscale(1) contrast(1.15)}
+  [data-style=editorial]::after{mix-blend-mode:multiply}
+  [data-style=editorial] .bg,[data-style=editorial] .shade,[data-style=editorial] .brand{display:none}
+  [data-style=editorial] #backdrop::after{background:linear-gradient(180deg,var(--b) 0%,#0000 25%,var(--b) 70%)}
+  .mast{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 22px);left:22px;right:60px;border-bottom:3px double var(--fg);padding-bottom:6px}
+  .mast b{display:block;font:italic 900 1.45rem/1 Georgia,serif;letter-spacing:-.01em}
+  .mast small{display:block;margin-top:5px;font:700 .62rem/1 system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;opacity:.7}
+  [data-style=editorial] #slide{padding-top:120px}
+  [data-style=editorial] .kicker{font-family:system-ui,sans-serif;color:var(--a);border-top:2px solid var(--fg);padding-top:10px;letter-spacing:.24em}
+  [data-style=editorial] .h{font-weight:400;font-style:italic;letter-spacing:-.02em;line-height:1.1}
+  [data-style=editorial] .mega{background:none;color:var(--fg);font-weight:400;font-style:italic;letter-spacing:-.05em;filter:none;line-height:.9}
+  [data-style=editorial] .mega::first-letter{color:var(--a)}
+  [data-style=editorial] .unit{font-weight:400;font-style:italic}
+  [data-style=editorial] .sub{font-size:1.1rem;opacity:.9}
+  [data-style=editorial] .sub b{color:var(--a);font-weight:700}
+  [data-style=editorial] .glass{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;backdrop-filter:none}
+  [data-style=editorial] .tile .n{font-weight:400;font-style:italic;color:var(--a)}
+  [data-style=editorial] .poster{border-radius:0;transform:none;box-shadow:none;outline:1px solid var(--fg);outline-offset:4px;filter:grayscale(1) contrast(1.1)}
+  [data-style=editorial] .hero .rank{color:var(--a);-webkit-text-stroke:0;font-style:italic;font-weight:400}
+  [data-style=editorial] .hero .t{font-weight:400;font-style:italic}
+  [data-style=editorial] .row .k{font-style:italic;font-weight:400}
+  [data-style=editorial] .gbar{border-radius:0;background:none;border-bottom:1px solid var(--line)}
+  [data-style=editorial] .gbar s{border-radius:0;background:var(--a);height:4px;top:auto}
+  [data-style=editorial] .gbar:not(:first-child) s{background:var(--fg)}
+  [data-style=editorial] .gbar span{padding:0 2px;font-weight:400;font-size:1.2rem;font-style:italic}
+  [data-style=editorial] .chart s{border-radius:0;box-shadow:none}
+  [data-style=editorial] .chart .peak s{background:var(--a)}
+  [data-style=editorial] .badge{border-radius:0;font-style:italic;font-weight:400;font-size:1.3rem;background:var(--fg)}
+  [data-style=editorial] .card{border-radius:0;border:1px solid var(--fg);background:none}
+  [data-style=editorial] .card .yr,[data-style=editorial] .cell.wide b{font-weight:400;font-style:italic}
+  [data-style=editorial] .btn{border-radius:0}
+  [data-style=editorial] .fan .poster{outline-offset:2px}
+
+  /* ===== Pop: flat colour, heavy outlines, hard shadows ===== */
+  [data-style=pop]{--font:"Arial Black","Helvetica Neue",Arial,sans-serif;--grain:.05}
+  [data-style=pop] .bg,[data-style=pop] .shade{display:none}
+  [data-style=pop] #backdrop.on{opacity:.25}
+  [data-style=pop] #backdrop::after{background:linear-gradient(0deg,var(--b) 40%,#0000)}
+  .dots{position:absolute;inset:0;background-image:radial-gradient(color-mix(in srgb,var(--fg) 16%,transparent) 1.6px,#0000 1.8px);background-size:15px 15px;-webkit-mask:linear-gradient(135deg,#000,#0000 60%);mask:linear-gradient(135deg,#000,#0000 60%)}
+  .star{position:absolute;right:-30px;top:16%;width:150px;aspect-ratio:1;background:var(--a);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);border:0;animation:spin 18s linear infinite;opacity:.9}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .ticker{position:absolute;left:0;right:0;bottom:0;height:34px;background:#111;color:var(--a);display:flex;align-items:center;overflow:hidden;white-space:nowrap;font:900 .9rem/1 "Arial Black",sans-serif;letter-spacing:.06em}
+  .ticker span{display:inline-block;padding-left:100%;animation:marquee 14s linear infinite}
+  @keyframes marquee{to{transform:translateX(-100%)}}
+  [data-style=pop] #slide{padding-bottom:64px}
+  [data-style=pop] .hint{bottom:46px}
+  [data-style=pop] .kicker{align-self:flex-start;background:#111;color:var(--a);padding:6px 10px;transform:rotate(-2deg);letter-spacing:.12em}
+  [data-style=pop] .h{text-transform:uppercase;font-weight:900;letter-spacing:-.02em;line-height:.98}
+  [data-style=pop] .mega{background:none;color:var(--a);-webkit-text-stroke:3px #111;text-shadow:7px 7px 0 #111;filter:none;letter-spacing:-.04em}
+  [data-style=pop] .unit{text-transform:uppercase}
+  [data-style=pop] .sub{opacity:1;font-family:system-ui,sans-serif;font-weight:700}
+  [data-style=pop] .sub b{background:#111;color:var(--a);padding:0 5px}
+  [data-style=pop] .glass{background:#fff;color:#111;border:3px solid #111;border-radius:0;box-shadow:6px 6px 0 #111;backdrop-filter:none}
+  [data-style=pop] .tile .n,[data-style=pop] .row .k{color:var(--c1)}
+  [data-style=pop] .tile:nth-child(2){transform:rotate(1deg)}
+  [data-style=pop] .tile:nth-child(3){transform:rotate(-1deg)}
+  [data-style=pop] .poster{border:4px solid #111;border-radius:0;box-shadow:8px 8px 0 #111;transform:rotate(-4deg)}
+  [data-style=pop] .row .poster{border-width:2px;box-shadow:none;transform:none}
+  [data-style=pop] .hero .rank{color:var(--a);-webkit-text-stroke:3px #111;text-shadow:5px 5px 0 #111}
+  [data-style=pop] .hero .t{text-transform:uppercase}
+  [data-style=pop] .gbar{border:3px solid #111;border-radius:0;background:#fff;color:#111;box-shadow:5px 5px 0 #111}
+  [data-style=pop] .gbar s{border-radius:0;background:var(--c1)}
+  [data-style=pop] .gbar:not(:first-child) s{background:var(--a)}
+  [data-style=pop] .chart s{border:3px solid #111;border-radius:0;background:#fff;box-shadow:4px 4px 0 #111}
+  [data-style=pop] .chart .peak s{background:var(--c1);box-shadow:4px 4px 0 #111}
+  [data-style=pop] .chart .peak small{color:inherit;background:#111;color:var(--a);padding:2px 3px}
+  [data-style=pop] .clock line{stroke:#111}
+  [data-style=pop] .clock line.peak{stroke:var(--c1)}
+  [data-style=pop] .clock .face{fill:#fff;stroke:#111;stroke-width:3}
+  [data-style=pop] .clock text{fill:#111}
+  [data-style=pop] .badge{border-radius:0;background:var(--c1);color:#fff;border:3px solid #111;box-shadow:5px 5px 0 #111;text-transform:uppercase;transform:rotate(-2deg)}
+  [data-style=pop] .card{border-radius:0}
+  [data-style=pop] .card .cell.wide b{color:var(--c1)}
+  [data-style=pop] .btn{border-radius:0;border:3px solid #111;box-shadow:5px 5px 0 #111;background:#fff;color:#111;text-transform:uppercase}
+  [data-style=pop] .btn.ghost{background:var(--a)}
+
+  /* ===== Cinema: film strip, gold titles, centred credits ===== */
+  [data-style=cinema]{--font:"Bodoni 72",Didot,"Bodoni MT","Playfair Display",Georgia,serif;--grain:.2;--bd-opacity:.6;--bd-filter:sepia(.35) contrast(1.05)}
+  [data-style=cinema] .bg{display:none}
+  [data-style=cinema] .shade{background:radial-gradient(90% 70% at 50% 45%,#0000 30%,#000d 100%)}
+  .strip{position:absolute;top:0;bottom:0;width:22px;background:#000;border-left:1px solid #222;border-right:1px solid #222}
+  .strip::before{content:"";position:absolute;inset:0 5px;background:repeating-linear-gradient(180deg,#0000 0 8px,#d8c9a6 8px 18px,#0000 18px 26px);border-radius:2px;opacity:.55;animation:roll 1.6s linear infinite}
+  .strip.l{left:0}.strip.r{right:0}
+  @keyframes roll{to{background-position:0 26px}}
+  [data-style=cinema] #bars{left:34px;right:34px}
+  [data-style=cinema] .top{left:36px;right:30px}
+  [data-style=cinema] #slide{padding-left:42px;padding-right:42px;align-items:center;text-align:center}
+  [data-style=cinema] .kicker{letter-spacing:.45em;font-weight:400;font-size:.75rem}
+  [data-style=cinema] .kicker::before,[data-style=cinema] .kicker::after{content:"—";margin:0 .6em;opacity:.6}
+  [data-style=cinema] .h{font-weight:400;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(1.3rem,6vw,1.75rem);line-height:1.3}
+  [data-style=cinema] .mega{font-weight:400;letter-spacing:0;background:linear-gradient(180deg,#fff3d1 10%,var(--a) 55%,#8a6a2a);-webkit-background-clip:text;background-clip:text}
+  [data-style=cinema] .unit{font-weight:400;text-transform:uppercase;letter-spacing:.3em;font-size:1.1rem;color:var(--a)}
+  [data-style=cinema] .sub{font-style:italic}
+  [data-style=cinema] .glass{background:#00000066;border-color:color-mix(in srgb,var(--a) 40%,transparent);border-radius:2px}
+  [data-style=cinema] .tiles{width:100%}
+  [data-style=cinema] .tile{justify-content:center}
+  [data-style=cinema] .tile .n{font-weight:400}
+  [data-style=cinema] .hero{flex-direction:column;align-items:center;gap:10px}
+  [data-style=cinema] .poster{border-radius:2px;transform:none;box-shadow:0 0 0 1px var(--a),0 30px 60px #000}
+  [data-style=cinema] .hero .poster{width:118px}
+  [data-style=cinema] .hero .rank{display:none}
+  [data-style=cinema] .hero .t{font-weight:400;text-transform:uppercase;letter-spacing:.1em;font-size:1.3rem;color:var(--a)}
+  [data-style=cinema] .rows,[data-style=cinema] .gbars{width:100%}
+  [data-style=cinema] .row .k{font-weight:400}
+  [data-style=cinema] .gbar{border-radius:2px;background:#00000066;border:1px solid color-mix(in srgb,var(--a) 30%,transparent)}
+  [data-style=cinema] .gbar s{border-radius:0;background:linear-gradient(90deg,color-mix(in srgb,var(--a) 60%,transparent),var(--a))}
+  [data-style=cinema] .gbar span{font-weight:400;letter-spacing:.08em;text-transform:uppercase;font-size:.95rem}
+  [data-style=cinema] .chart{width:100%}
+  [data-style=cinema] .chart s{border-radius:1px}
+  [data-style=cinema] .chart .peak s{background:var(--a)}
+  [data-style=cinema] .badge{align-self:center;border-radius:2px;font-weight:400;letter-spacing:.2em;text-transform:uppercase;font-size:.95rem;background:none;color:var(--a);border:1px solid var(--a)}
+  [data-style=cinema] .card{width:100%;border-radius:2px;background:#000000a6;border:1px solid color-mix(in srgb,var(--a) 45%,transparent);outline:1px solid color-mix(in srgb,var(--a) 20%,transparent);outline-offset:5px}
+  [data-style=cinema] .card .yr{font-weight:400;color:var(--a)}
+  [data-style=cinema] .cell b{font-weight:400}
+  [data-style=cinema] .cell.wide b{font-weight:400}
+  [data-style=cinema] .actions{width:100%}
+  [data-style=cinema] .btn{border-radius:2px;background:var(--a);color:#111;font-weight:400;letter-spacing:.15em;text-transform:uppercase;font-size:.85rem}
+  [data-style=cinema] .btn.ghost{background:none;color:var(--a);box-shadow:inset 0 0 0 1px var(--a)}
+
   @media (prefers-reduced-motion:reduce){
-    .r,.gbar s,.chart s,.bg i,#backdrop img,.hint,.loader i{animation:none!important}
+    .r,.gbar s,.chart s,.bg i,#backdrop img,.hint,.loader i,.grid,.strip::before,.ticker span,.star,[data-style=neon] .mega{animation:none!important}
     .clock line{animation:none;stroke-dashoffset:0}
   }
 </style>
 </head>
 <body>
-<main id="app" aria-roledescription="slideshow">
+<main id="app" data-style="aurora" aria-roledescription="slideshow">
   <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
   <div id="backdrop" aria-hidden="true"></div>
   <div class="shade" aria-hidden="true"></div>
+  <div id="deco" aria-hidden="true"></div>
   <div id="bars" aria-hidden="true"></div>
   <div class="top">
     <span class="brand">Wrappedarr</span>
@@ -154,25 +302,46 @@
 (() => {
   const base = location.pathname.replace(/\/wrappedarr\/?$/i, '');
   const $ = s => document.querySelector(s);
-  const app = $('#app'), slide = $('#slide'), bars = $('#bars'), backdrop = $('#backdrop'), pauseBtn = $('#pause');
+  const app = $('#app'), slide = $('#slide'), bars = $('#bars'), backdrop = $('#backdrop'), deco = $('#deco'), pauseBtn = $('#pause');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const params = new URLSearchParams(location.search);
   $('#close').href = base + '/web/';
 
-  const THEMES = [
-    { c1: '#ff2e88', c2: '#6a2bff', c3: '#ff8a00', a: '#ffe14d', b: '#12051f' },
-    { c1: '#00c8ff', c2: '#3a1cff', c3: '#00ffa3', a: '#b6ff3b', b: '#030b1f' },
-    { c1: '#ff5f2e', c2: '#ff2e63', c3: '#ffc12e', a: '#fff1a8', b: '#1f0606' },
-    { c1: '#2eff8a', c2: '#0094ff', c3: '#2effd5', a: '#e8ff5f', b: '#02140c' },
-    { c1: '#c42eff', c2: '#ff2ea6', c3: '#2e6bff', a: '#ffb3f1', b: '#14031a' },
-    { c1: '#ffd12e', c2: '#ff5c2e', c3: '#ff2e9a', a: '#ffffff', b: '#1a0c02' }
-  ];
+  // Each style has its own CSS block above and a set of colour palettes that rotate per slide.
+  const STYLES = {
+    aurora: { base: { fg: '#fff', surface: '#ffffff14', line: '#ffffff24', bar: '#ffffff40' }, palettes: [
+      { c1: '#ff2e88', c2: '#6a2bff', c3: '#ff8a00', a: '#ffe14d', b: '#12051f' },
+      { c1: '#00c8ff', c2: '#3a1cff', c3: '#00ffa3', a: '#b6ff3b', b: '#030b1f' },
+      { c1: '#ff5f2e', c2: '#ff2e63', c3: '#ffc12e', a: '#fff1a8', b: '#1f0606' },
+      { c1: '#2eff8a', c2: '#0094ff', c3: '#2effd5', a: '#e8ff5f', b: '#02140c' },
+      { c1: '#c42eff', c2: '#ff2ea6', c3: '#2e6bff', a: '#ffb3f1', b: '#14031a' },
+      { c1: '#ffd12e', c2: '#ff5c2e', c3: '#ff2e9a', a: '#ffffff', b: '#1a0c02' }] },
+    neon: { base: { fg: '#f6ecff', surface: '#05000ccc', line: '#ffffff33', bar: '#ffffff30' }, palettes: [
+      { b: '#0a0014', a: '#00f0ff', c1: '#ff00c8', c2: '#7b2bff', c3: '#ffb800' },
+      { b: '#00060f', a: '#ff2bd6', c1: '#00f0ff', c2: '#2b5bff', c3: '#ff6a00' },
+      { b: '#0d0008', a: '#ffe600', c1: '#ff3d00', c2: '#ff00a8', c3: '#ff9d00' }] },
+    editorial: { base: { surface: 'transparent' }, palettes: [
+      { b: '#f4efe6', fg: '#16130f', a: '#c8281d', c1: '#c8281d', c2: '#16130f', c3: '#8a7d6b', line: '#16130f33', bar: '#16130f40' },
+      { b: '#eee8da', fg: '#16130f', a: '#1d4fc8', c1: '#1d4fc8', c2: '#16130f', c3: '#8a7d6b', line: '#16130f33', bar: '#16130f40' },
+      { b: '#17140f', fg: '#f4efe6', a: '#e3b54a', c1: '#e3b54a', c2: '#f4efe6', c3: '#8a7d6b', line: '#f4efe633', bar: '#f4efe640' }] },
+    pop: { base: { fg: '#111', surface: '#fff', line: '#111', bar: '#fff' }, palettes: [
+      { b: '#ffe600', a: '#ff2e63', c1: '#2e5bff' },
+      { b: '#2e5bff', fg: '#fff', a: '#ffe600', c1: '#ff2e63' },
+      { b: '#ff6fae', a: '#fff200', c1: '#2e5bff' },
+      { b: '#00d48a', a: '#ffe600', c1: '#ff2e63' },
+      { b: '#ff6a1f', a: '#fff', c1: '#2e5bff' }] },
+    cinema: { base: { fg: '#f3e9d2', surface: '#00000066', line: '#d9b25f55', bar: '#d9b25f44' }, palettes: [
+      { b: '#0b0907', a: '#d9b25f', c1: '#8a1c1c', c2: '#3a2a12', c3: '#d9b25f' },
+      { b: '#07090b', a: '#cfa652', c1: '#1c3a5a', c2: '#14202c', c3: '#cfa652' },
+      { b: '#0d0505', a: '#e0b968', c1: '#5a1010', c2: '#2a0a0a', c3: '#e0b968' }] }
+  };
+  const BUILTIN = ['intro', 'total', 'numbers', 'first', 'topShows', 'topMovies', 'genres', 'binge', 'busiestDay', 'months', 'clock', 'devices', 'summary'];
   const PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
   const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 
-  let slides = [], at = 0, token = null, paused = false;
+  let slides = [], at = 0, token = null, paused = false, year = new Date().getFullYear(), decoKey = '';
 
-  // All text goes in through textContent: titles come from media metadata.
+  // All text goes in through textContent: titles come from media metadata and admin templates.
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = String(text); return n; };
   const box = (cls, ...kids) => { const n = el('div', cls); n.append(...kids.filter(k => k != null && k !== false)); return n; };
   const num = n => Math.round(n).toLocaleString();
@@ -184,26 +353,55 @@
   const hourLabel = h => new Date(2000, 0, 1, h).toLocaleTimeString(undefined, { hour: 'numeric' });
   const peak = a => a.indexOf(Math.max(...a));
   const count = (to, fmt = num) => { const n = el('span', 'count', fmt(to)); n.dataset.to = to; n._fmt = fmt; return n; };
+  const mega = (cls, to) => { const n = el('div', cls); n.append(count(to)); return n; };
   const rich = (cls, parts) => { const p = el('p', cls); parts.forEach(x => p.append(typeof x === 'string' ? x : el('b', '', x.b))); return p; };
+  const safeUrl = u => /^(https?:\/\/|\/(?!\/))/i.test(u || '') ? u : null;
 
   const imageUrl = (id, type, w) => `${base}/Items/${encodeURIComponent(id)}/Images/${type}?maxWidth=${w}&quality=90`;
-  function poster(item, cls = 'poster', w = 360) {
+  function poster(item, cls = 'poster', w = 360, url = null) {
     const wrap = el('div', cls);
-    const placeholder = () => wrap.replaceChildren(el('span', 'ph', ((item && item.name) || '?').trim().charAt(0).toUpperCase() || '?'));
-    if (!item || !item.itemId) { placeholder(); return wrap; }
-    const img = el('img'); img.alt = ''; img.decoding = 'async'; img.onerror = placeholder; img.src = imageUrl(item.itemId, 'Primary', w);
+    const placeholder = () => wrap.replaceChildren(el('span', 'ph', ((item && item.name) || '★').trim().charAt(0).toUpperCase() || '★'));
+    const src = url || (item && item.itemId ? imageUrl(item.itemId, 'Primary', w) : null);
+    if (!src) { placeholder(); return wrap; }
+    const img = el('img'); img.alt = ''; img.decoding = 'async'; img.onerror = placeholder; img.src = src;
     wrap.append(img);
     return wrap;
   }
-  function setBackdrop(id) {
+  function setBackdrop(id, url) {
     backdrop.classList.remove('on');
-    const token = Symbol(); setBackdrop.current = token;
-    if (!id) { setTimeout(() => { if (setBackdrop.current === token) backdrop.replaceChildren(); }, 1000); return; }
+    const key = Symbol(); setBackdrop.current = key;
+    if (!id && !url) { setTimeout(() => { if (setBackdrop.current === key) backdrop.replaceChildren(); }, 1000); return; }
     const img = el('img'); img.alt = '';
     let tried = false;
-    img.onload = () => { if (setBackdrop.current !== token) return; backdrop.replaceChildren(img); backdrop.classList.add('on'); };
-    img.onerror = () => { if (!tried) { tried = true; img.src = imageUrl(id, 'Primary', 900); } };
-    img.src = imageUrl(id, 'Backdrop', 1100);
+    img.onload = () => { if (setBackdrop.current !== key) return; backdrop.replaceChildren(img); backdrop.classList.add('on'); };
+    img.onerror = () => { if (!tried && id) { tried = true; img.src = imageUrl(id, 'Primary', 900); } };
+    img.src = url || imageUrl(id, 'Backdrop', 1100);
+  }
+
+  // Decorations that belong to a style rather than to a slide.
+  function renderDeco(style) {
+    const key = style + '|' + (style === 'editorial' ? at : '');
+    if (key === decoKey) return;
+    decoKey = key;
+    const nodes = [];
+    if (style === 'neon') nodes.push(el('div', 'sun'), el('div', 'grid'));
+    if (style === 'pop') {
+      const t = el('div', 'ticker'); t.append(el('span', '', `WRAPPEDARR ★ ${year} ★ `.repeat(6)));
+      nodes.push(el('div', 'dots'), el('div', 'star'), t);
+    }
+    if (style === 'cinema') nodes.push(el('div', 'strip l'), el('div', 'strip r'));
+    if (style === 'editorial') {
+      const m = el('div', 'mast'); m.append(el('b', '', 'The Wrappedarr Review'), el('small', '', `Vol. ${year} · No. ${at + 1}`));
+      nodes.push(m);
+    }
+    deco.replaceChildren(...nodes);
+  }
+  function applyStyle(style, k) {
+    const s = STYLES[style] || STYLES.aurora;
+    const p = { ...s.base, ...s.palettes[k % s.palettes.length] };
+    app.dataset.style = STYLES[style] ? style : 'aurora';
+    for (const key of ['b', 'fg', 'a', 'c1', 'c2', 'c3', 'surface', 'line', 'bar']) app.style.setProperty('--' + key, p[key] || p.c1 || p.a);
+    renderDeco(app.dataset.style);
   }
 
   function personality(byHour) {
@@ -215,140 +413,162 @@
     return ['Prime-Time Regular', 'Evenings were your time.'];
   }
 
-  // ---- Slides ----
-  function makeSlides(d, who) {
-    const s = [];
-    const add = (t, build, extra = {}) => s.push({ t, build, dur: 7000, ...extra });
-    const [persona, personaText] = personality(d.minutesByHour);
-    const peakMonth = peak(d.minutesByMonth);
-
-    add(0, () => [
-      el('p', 'kicker', who.name ? `Hey ${who.name}` : 'Hey there'),
+  // ---- Built-in slides. Each returns null when there is nothing to show. ----
+  const BUILD = {
+    intro: (d, x) => ({ dur: 5500, build: () => [
+      el('p', 'kicker', x.who.name ? `Hey ${x.who.name}` : 'Hey there'),
       el('div', 'mega', d.year),
-      el('h1', 'h', who.server ? `Your year on ${who.server}, wrapped.` : 'Your year on Jellyfin, wrapped.'),
-      el('p', 'hint', 'Tap to continue · hold to pause')
-    ], { dur: 5500 });
+      el('h1', 'h', `Your year on ${x.who.server || 'Jellyfin'}, wrapped.`),
+      el('p', 'hint', 'Tap to continue · hold to pause')] }),
 
-    add(1, () => [
+    total: d => ({ build: () => [
       el('p', 'kicker', 'This year you watched'),
-      el('div', 'mega', '').appendChild(count(hours(d.totalMinutes))).parentNode,
+      mega('mega', hours(d.totalMinutes)),
       el('div', 'unit', 'hours'),
-      rich('sub', ['That is ', { b: (d.totalMinutes / 1440).toFixed(1) + ' full days' }, ' of watching, across ', { b: plural(d.activeDays, 'day') }, '.'])
-    ]);
+      rich('sub', ['That is ', { b: (d.totalMinutes / 1440).toFixed(1) + ' full days' }, ' of watching, across ', { b: plural(d.activeDays, 'day') }, '.'])] }),
 
-    add(2, () => {
-      const tile = (n, label) => { const t = box('tile glass', null); const v = el('span', 'n'); v.append(count(n)); t.append(v, el('span', 'l', label)); return t; };
-      return [
-        el('p', 'kicker', 'By the numbers'),
-        el('h1', 'h', 'A lot of pressing play.'),
-        box('tiles', tile(d.episodes, d.episodes === 1 ? 'episode' : 'episodes'), tile(d.shows, d.shows === 1 ? 'show' : 'shows'), tile(d.movies, d.movies === 1 ? 'movie' : 'movies'))
-      ];
-    });
+    numbers: d => ({ build: () => {
+      const tile = (n, label) => { const t = box('tile glass'); const v = el('span', 'n'); v.append(count(n)); t.append(v, el('span', 'l', label)); return t; };
+      return [el('p', 'kicker', 'By the numbers'), el('h1', 'h', 'A lot of pressing play.'),
+        box('tiles', tile(d.episodes, d.episodes === 1 ? 'episode' : 'episodes'), tile(d.shows, d.shows === 1 ? 'show' : 'shows'), tile(d.movies, d.movies === 1 ? 'movie' : 'movies'))];
+    } }),
 
-    if (d.first) add(3, () => [
-      el('p', 'kicker', 'It all started on'),
-      el('div', 'mega md', date(d.first.date)),
-      el('p', 'sub', 'with'),
-      el('h1', 'h', d.first.title)
-    ]);
+    first: d => d.first && ({ build: () => [
+      el('p', 'kicker', 'It all started on'), el('div', 'mega md', date(d.first.date)), el('p', 'sub', 'with'), el('h1', 'h', d.first.title)] }),
 
-    const top = (t, kicker, rows) => add(t, () => {
-      const [first, ...rest] = rows;
-      const info = box('', el('div', 'rank', '#1'), el('div', 't', first.name), el('div', 'meta', `${time(first.minutes)} · ${plural(first.plays, 'play')}`));
-      const list = box('rows', ...rest.map((r, i) => box('row glass r', el('span', 'k', i + 2), poster(r, 'poster', 120), el('span', 'nm', r.name), el('span', 'v', time(r.minutes)))));
-      return [el('p', 'kicker', kicker), box('hero', poster(first), info), list];
-    }, { bg: rows[0].itemId, dur: 8500 });
-    if (d.topShows.length) top(4, 'Your top shows', d.topShows);
-    if (d.topMovies.length) top(5, 'Your top movies', d.topMovies);
+    topShows: d => top('Your top shows', d.topShows),
+    topMovies: d => top('Your top movies', d.topMovies),
 
-    if (d.topGenres.length) add(0, () => {
+    genres: d => d.topGenres.length && ({ dur: 8000, build: () => {
       const max = Math.max(...d.topGenres.map(g => g.minutes), 1);
-      return [
-        el('p', 'kicker', 'Your genre mix'),
-        el('h1', 'h', `Mostly ${d.topGenres[0].name}.`),
+      return [el('p', 'kicker', 'Your genre mix'), el('h1', 'h', `Mostly ${d.topGenres[0].name}.`),
         box('gbars', ...d.topGenres.map(g => {
           const bar = el('div', 'gbar r'); const fill = el('s'); fill.style.setProperty('--w', Math.max(8, g.minutes / max * 100) + '%');
           const label = el('span'); label.append(el('strong', '', g.name), el('em', '', Math.round(g.minutes / Math.max(d.totalMinutes, 1) * 100) + '%'));
           bar.append(fill, label); return bar;
-        }))
-      ];
-    }, { dur: 8000 });
+        }))];
+    } }),
 
-    if (d.longestBinge) add(2, () => [
-      el('p', 'kicker', 'Biggest binge'),
-      el('div', 'mega', '').appendChild(count(d.longestBinge.episodes)).parentNode,
-      el('div', 'unit', 'episodes in one day'),
-      rich('sub', ['of ', { b: d.longestBinge.show }, ' on ', date(d.longestBinge.date), '. No regrets.'])
-    ], { bg: d.topShows.find(x => x.name === d.longestBinge.show)?.itemId });
+    binge: d => d.longestBinge && ({ bg: d.topShows.find(x => x.name === d.longestBinge.show)?.itemId, build: () => [
+      el('p', 'kicker', 'Biggest binge'), mega('mega', d.longestBinge.episodes), el('div', 'unit', 'episodes in one day'),
+      rich('sub', ['of ', { b: d.longestBinge.show }, ' on ', date(d.longestBinge.date), '. No regrets.'])] }),
 
-    if (d.busiestDay) add(1, () => [
-      el('p', 'kicker', 'Your biggest day'),
-      el('div', 'mega md', date(d.busiestDay.name)),
-      rich('sub', [{ b: time(d.busiestDay.minutes) }, ' of watching, across ', plural(d.busiestDay.plays, 'play'), '.'])
-    ]);
+    busiestDay: d => d.busiestDay && ({ build: () => [
+      el('p', 'kicker', 'Your biggest day'), el('div', 'mega md', date(d.busiestDay.name)),
+      rich('sub', [{ b: time(d.busiestDay.minutes) }, ' of watching, across ', plural(d.busiestDay.plays, 'play'), '.'])] }),
 
-    add(3, () => {
+    months: (d, x) => ({ build: () => {
       const max = Math.max(...d.minutesByMonth, 1);
       const chart = box('chart r', ...d.minutesByMonth.map((m, i) => {
-        const col = el('div', i === peakMonth && m > 0 ? 'peak' : ''); const bar = el('s');
+        const col = el('div', i === x.peakMonth && m > 0 ? 'peak' : ''); const bar = el('s');
         bar.style.setProperty('--h', (m / max * 100) + '%'); bar.style.setProperty('--k', i); bar.title = `${month(i)}: ${time(m)}`;
         col.append(bar, el('small', '', month(i, 'narrow'))); return col;
       }));
-      return [el('p', 'kicker', 'Month by month'), el('h1', 'h', `${month(peakMonth)} was your month.`), chart,
-        rich('sub', [{ b: time(d.minutesByMonth[peakMonth]) }, ' in ', month(peakMonth), ' alone.'])];
-    });
+      return [el('p', 'kicker', 'Month by month'), el('h1', 'h', `${month(x.peakMonth)} was your month.`), chart,
+        rich('sub', [{ b: time(d.minutesByMonth[x.peakMonth]) }, ' in ', month(x.peakMonth), ' alone.'])];
+    } }),
 
-    add(4, () => {
+    clock: (d, x) => ({ dur: 8000, build: () => {
       const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
       svg.setAttribute('viewBox', '-120 -120 240 240'); svg.setAttribute('class', 'clock r'); svg.setAttribute('aria-hidden', 'true');
       const face = document.createElementNS(NS, 'circle'); face.setAttribute('r', 42); face.setAttribute('class', 'face'); svg.append(face);
-      const max = Math.max(...d.minutesByHour, 1), top = peak(d.minutesByHour);
+      const max = Math.max(...d.minutesByHour, 1), topHour = peak(d.minutesByHour);
       d.minutesByHour.forEach((m, h) => {
         const a = h / 24 * Math.PI * 2 - Math.PI / 2, r1 = 52, r2 = r1 + 4 + 56 * m / max;
         const line = document.createElementNS(NS, 'line');
         [['x1', Math.cos(a) * r1], ['y1', Math.sin(a) * r1], ['x2', Math.cos(a) * r2], ['y2', Math.sin(a) * r2]].forEach(([k, v]) => line.setAttribute(k, v.toFixed(2)));
         line.setAttribute('pathLength', 1); line.style.setProperty('--k', h);
-        line.setAttribute('stroke', h === top ? 'var(--a)' : 'rgba(255,255,255,.45)');
+        if (h === topHour) line.setAttribute('class', 'peak');
         svg.append(line);
       });
       [0, 6, 12, 18].forEach(h => {
         const a = h / 24 * Math.PI * 2 - Math.PI / 2, t = document.createElementNS(NS, 'text');
         t.setAttribute('x', (Math.cos(a) * 30).toFixed(1)); t.setAttribute('y', (Math.sin(a) * 30).toFixed(1)); t.textContent = hourLabel(h); svg.append(t);
       });
-      return [el('p', 'kicker', 'Around the clock'), el('h1', 'h', 'You are a'), el('div', 'badge', persona), svg,
-        rich('sub', [personaText, ' Peak time: ', { b: hourLabel(top) }, '.'])];
-    }, { dur: 8000 });
+      return [el('p', 'kicker', 'Around the clock'), el('h1', 'h', 'You are a'), el('div', 'badge', x.persona), svg,
+        rich('sub', [x.personaText, ' Peak time: ', { b: hourLabel(topHour) }, '.'])];
+    } }),
 
-    if (d.topDevices.length) add(5, () => [
-      el('p', 'kicker', 'Where you watched'),
-      el('h1', 'h', `Mostly on ${d.topDevices[0].name}.`),
-      box('rows', ...d.topDevices.map((r, i) => box('row glass r', el('span', 'k', i + 1), el('span', 'nm', r.name), el('span', 'v', time(r.minutes)))))
-    ]);
+    devices: d => d.topDevices.length && ({ build: () => [
+      el('p', 'kicker', 'Where you watched'), el('h1', 'h', `Mostly on ${d.topDevices[0].name}.`),
+      box('rows', ...d.topDevices.map((r, i) => box('row glass r', el('span', 'k', i + 1), el('span', 'nm', r.name), el('span', 'v', time(r.minutes)))))] }),
 
-    add(0, () => {
+    summary: (d, x) => ({ bg: d.topShows[0]?.itemId || d.topMovies[0]?.itemId, build: () => {
       const favs = [...d.topShows.slice(0, 2), ...d.topMovies.slice(0, 1)].slice(0, 3);
       const cell = (label, value, wide) => value ? box('cell' + (wide ? ' wide' : ''), el('small', '', label), el('b', '', value)) : null;
       const replay = el('button', 'btn', 'Watch again'); replay.type = 'button'; replay.onclick = () => show(0);
       const back = el('a', 'btn ghost', 'Back to Jellyfin'); back.href = base + '/web/';
       const head = box('head', favs.length ? box('fan', ...favs.map(f => poster(f, 'poster', 120))) : null,
-        box('', el('div', 'yr', d.year), el('div', 'who', (who.name ? who.name + ' · ' : '') + 'Wrappedarr')));
+        box('', el('div', 'yr', d.year), el('div', 'who', (x.who.name ? x.who.name + ' · ' : '') + 'Wrappedarr')));
       return [
         box('card glass', head, box('cells',
           cell('Watch time', `${num(hours(d.totalMinutes))} hours`, true),
           cell('Top show', d.topShows[0]?.name), cell('Top movie', d.topMovies[0]?.name),
-          cell('Top genre', d.topGenres[0]?.name), cell('You are a', persona),
+          cell('Top genre', d.topGenres[0]?.name), cell('You are a', x.persona),
           cell('Biggest binge', d.longestBinge && `${d.longestBinge.episodes} × ${d.longestBinge.show}`),
-          cell('Best month', month(peakMonth)))),
-        box('actions', replay, back)
-      ];
-    }, { bg: d.topShows[0]?.itemId || d.topMovies[0]?.itemId, last: true });
+          cell('Best month', month(x.peakMonth)))),
+        box('actions', replay, back)];
+    } })
+  };
 
-    return s;
+  function top(kicker, rows) {
+    if (!rows.length) return null;
+    return { bg: rows[0].itemId, dur: 8500, build: () => {
+      const [first, ...rest] = rows;
+      const info = box('', el('div', 'rank', '#1'), el('div', 't', first.name), el('div', 'meta', `${time(first.minutes)} · ${plural(first.plays, 'play')}`));
+      const list = box('rows', ...rest.map((r, i) => box('row glass r', el('span', 'k', i + 2), poster(r, 'poster', 120), el('span', 'nm', r.name), el('span', 'v', time(r.minutes)))));
+      return [el('p', 'kicker', kicker), box('hero', poster(first), info), list];
+    } };
+  }
+
+  // A slide written by the admin. {placeholders} are filled from the recap.
+  function custom(d, x, c) {
+    const fill = s => String(s || '').replace(/\{(\w+)\}/g, (m, k) => (x.vars[k] ?? m) + '');
+    const img = String(c.image || '').trim();
+    const item = img === 'topShow' ? d.topShows[0] : img === 'topMovie' ? d.topMovies[0] : null;
+    const url = item ? null : safeUrl(img);
+    const mode = c.imageMode || 'backdrop';
+    return {
+      bg: mode === 'backdrop' && item ? item.itemId : null,
+      bgUrl: mode === 'backdrop' ? url : null,
+      build: () => {
+        const nodes = [];
+        if (c.kicker) nodes.push(el('p', 'kicker', fill(c.kicker)));
+        if (mode === 'poster' && (item || url)) nodes.push(poster(item, 'poster solo', 500, url));
+        if (c.big) { const b = fill(c.big); nodes.push(el('div', b.length > 5 ? 'mega md' : 'mega', b)); }
+        if (c.title) nodes.push(el('h1', 'h', fill(c.title)));
+        if (c.text) nodes.push(el('p', 'sub', fill(c.text)));
+        return nodes.length ? nodes : [el('h1', 'h', 'Custom slide')];
+      }
+    };
+  }
+
+  function makeSlides(d, who, template) {
+    const [persona, personaText] = personality(d.minutesByHour);
+    const peakMonth = peak(d.minutesByMonth);
+    const vars = {
+      name: who.name || '', server: who.server || 'Jellyfin', year: d.year, hours: num(hours(d.totalMinutes)), minutes: num(d.totalMinutes),
+      days: (d.totalMinutes / 1440).toFixed(1), activeDays: d.activeDays, episodes: num(d.episodes), shows: num(d.shows), movies: num(d.movies),
+      topShow: d.topShows[0]?.name || '', topMovie: d.topMovies[0]?.name || '', topGenre: d.topGenres[0]?.name || '', topDevice: d.topDevices[0]?.name || '',
+      persona, bestMonth: month(peakMonth), bingeShow: d.longestBinge?.show || '', bingeEpisodes: d.longestBinge?.episodes || '',
+      firstTitle: d.first?.title || '', busiestDay: d.busiestDay ? date(d.busiestDay.name) : ''
+    };
+    const x = { who, persona, personaText, peakMonth, vars };
+    const style = STYLES[template?.style] ? template.style : 'aurora';
+    const list = Array.isArray(template?.slides) && template.slides.length ? template.slides : BUILTIN.map(type => ({ type }));
+    const out = [];
+    for (const cfg of list) {
+      if (!cfg || cfg.enabled === false) continue;
+      const made = cfg.type === 'custom' ? custom(d, x, cfg) : BUILD[cfg.type]?.(d, x);
+      if (!made) continue;
+      const own = STYLES[cfg.style] ? cfg.style : style;
+      const secs = Number(cfg.duration);
+      out.push({ ...made, style: own, p: out.filter(s => s.style === own).length, dur: secs >= 2 ? secs * 1000 : made.dur || 7000 });
+    }
+    return out;
   }
 
   // ---- Player ----
-  function applyTheme(i) { const t = THEMES[i % THEMES.length]; for (const k in t) app.style.setProperty('--' + k, t[k]); }
-
   function animateCounts() {
     if (reduce) return;
     slide.querySelectorAll('[data-to]').forEach(n => {
@@ -367,15 +587,16 @@
   function show(i) {
     at = Math.max(0, Math.min(slides.length - 1, i));
     const s = slides[at];
-    applyTheme(s.t);
-    setBackdrop(s.bg);
+    applyStyle(s.style, s.p);
+    setBackdrop(s.bg, s.bgUrl);
     slide.replaceChildren(...s.build());
     [...slide.children].forEach(n => n.classList.add('r'));
     slide.querySelectorAll('.r').forEach((n, k) => n.style.setProperty('--i', k));
     animateCounts();
     bars.style.setProperty('--dur', s.dur + 'ms');
+    const last = at === slides.length - 1;
     [...bars.children].forEach((b, n) => {
-      b.className = n < at || (n === at && s.last) ? 'done' : n === at ? 'run' : '';
+      b.className = n < at || (n === at && last) ? 'done' : n === at ? 'run' : '';
       const f = b.firstChild; f.style.animation = 'none'; void f.offsetWidth; f.style.animation = '';
     });
     app.setAttribute('aria-label', `Slide ${at + 1} of ${slides.length}`);
@@ -418,24 +639,44 @@
   });
   document.addEventListener('visibilitychange', () => app.classList.toggle('paused', document.hidden || paused));
 
-  // ---- Loading and sign-in ----
-  function screen(theme, ...nodes) {
-    slides = []; bars.replaceChildren(); pauseBtn.hidden = true; setBackdrop(null); applyTheme(theme);
+  // ---- Data, templates, sign-in ----
+  function screen(paletteIndex, ...nodes) {
+    slides = []; bars.replaceChildren(); pauseBtn.hidden = true; setBackdrop(null);
+    applyStyle(STYLES[params.get('style')] ? params.get('style') : 'aurora', paletteIndex);
     slide.replaceChildren(...nodes.filter(Boolean));
     [...slide.children].forEach((n, k) => { n.classList.add('r'); n.style.setProperty('--i', k); });
   }
   const message = (title, sub) => screen(2, el('p', 'kicker', 'Wrappedarr'), el('h1', 'h', title), el('p', 'sub', sub || ''));
+  const loading = () => screen(0, el('p', 'kicker', 'Wrappedarr'), el('h1', 'h', 'Wrapping up your year…'), el('p', 'sub', 'A long history can take a minute.'), box('loader', el('i'), el('i'), el('i')));
 
   const auth = () => ({ Authorization: `MediaBrowser Token="${token}"` });
+  const getJson = (path) => fetch(base + path, { headers: auth() }).then(r => r.ok ? r.json() : null).catch(() => null);
+
+  async function getTemplate(forYear) {
+    let t = null;
+    if (params.get('draft')) {
+      try { t = JSON.parse(localStorage.getItem('wrappedarr-draft') || 'null'); } catch { t = null; }
+    } else if (token) {
+      t = await getJson(`/Wrappedarr/Template?year=${forYear}`);
+    }
+    if (STYLES[params.get('style')]) t = { ...(t || {}), style: params.get('style') };
+    return t;
+  }
+
+  function run(data, who, template) {
+    year = data.year; decoKey = '';
+    slides = makeSlides(data, who, template);
+    if (!slides.length) return message('No slides', 'Every slide is switched off in this template.');
+    bars.replaceChildren(...slides.map(() => { const i = el('i'); i.append(el('b')); return i; }));
+    pauseBtn.hidden = false; setPaused(false); show(0);
+  }
+
   async function load(server) {
-    screen(0, el('p', 'kicker', 'Wrappedarr'), el('h1', 'h', 'Wrapping up your year…'), el('p', 'sub', 'A long history can take a minute.'), box('loader', el('i'), el('i'), el('i')));
+    loading();
     const q = new URLSearchParams({ tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
     if (params.get('year')) q.set('year', params.get('year'));
-    const [res, me] = await Promise.all([
-      fetch(`${base}/Wrappedarr/Data?${q}`, { headers: auth() }),
-      fetch(`${base}/Users/Me`, { headers: auth() }).then(r => r.ok ? r.json() : {}).catch(() => ({}))
-    ]);
-    if (res.status === 401) return login();
+    const [res, me] = await Promise.all([fetch(`${base}/Wrappedarr/Data?${q}`, { headers: auth() }), getJson('/Users/Me')]);
+    if (res.status === 401) return login(null, server);
     const body = await res.json().catch(() => ({}));
     if (!res.ok) return message('No wrap yet', body.detail || `Request failed (${res.status}).`);
     // Jellyfin serialises in PascalCase by default; normalise to camelCase.
@@ -443,9 +684,36 @@
       ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k[0].toLowerCase() + k.slice(1), camel(x)])) : v;
     const data = camel(body);
     if (!data.totalMinutes) return message('Nothing to wrap', `No movies or episodes found for ${data.year}.`);
-    slides = makeSlides(data, { name: me.Name, server });
-    bars.replaceChildren(...slides.map(() => { const i = el('i'); i.append(el('b')); return i; }));
-    pauseBtn.hidden = false; setPaused(false); show(0);
+    run(data, { name: me?.Name, server }, await getTemplate(data.year));
+  }
+
+  // Sample data for previews, using real titles from the library when signed in.
+  async function demo(server) {
+    loading();
+    const y = Number(params.get('year')) || new Date().getFullYear();
+    const me = token ? await getJson('/Users/Me') : null;
+    const pick = async type => {
+      if (!me?.Id) return [];
+      const r = await getJson(`/Items?userId=${encodeURIComponent(me.Id)}&Recursive=true&IncludeItemTypes=${type}&SortBy=Random&Limit=5&ImageTypes=Primary`);
+      return (r?.Items || []).map(i => ({ name: i.Name, itemId: i.Id }));
+    };
+    const [shows, movies] = await Promise.all([pick('Series'), pick('Movie')]);
+    const fallbackShows = ['Harbor Lights', 'The Long Orbit', 'Paper Kingdom', 'Quiet Signals', 'North Shore'].map(name => ({ name }));
+    const fallbackMovies = ['Night Ferry', 'Glass Mountain', 'A Quiet Engine', 'Saltwater', 'Last Light'].map(name => ({ name }));
+    const rank = (list, start, step, plays) => list.map((r, i) => ({ ...r, minutes: start - i * step, plays: plays - i * 3 }));
+    const topShows = rank(shows.length ? shows : fallbackShows, 4200, 610, 61);
+    const topMovies = rank(movies.length ? movies : fallbackMovies, 520, 70, 6);
+    const data = {
+      year: y, totalMinutes: 17240, movies: 23, episodes: 412, shows: 17, activeDays: 211, topShows, topMovies,
+      topGenres: [['Drama', 6900], ['Sci-Fi', 5100], ['Comedy', 3300], ['Thriller', 2400], ['Animation', 1500]].map(([name, minutes]) => ({ name, minutes, plays: 0 })),
+      topDevices: [['Living room TV', 10400], ['Jellyfin Web', 4800], ['Phone', 2040]].map(([name, minutes]) => ({ name, minutes, plays: 0 })),
+      minutesByMonth: [1320, 1580, 2340, 1210, 1050, 980, 1420, 1190, 1460, 1610, 1630, 1450],
+      minutesByHour: [420, 180, 60, 0, 0, 0, 0, 30, 60, 90, 120, 160, 240, 260, 300, 420, 610, 900, 1500, 2300, 2900, 3100, 2200, 1170],
+      busiestDay: { name: `${y}-03-14`, minutes: 612, plays: 14 },
+      longestBinge: { show: topShows[0].name, episodes: 9, date: `${y}-02-02` },
+      first: { title: `${topShows[1]?.name || 'Pilot'}: Episode 1`, date: `${y}-01-01` }
+    };
+    run(data, { name: me?.Name || 'Preview', server }, await getTemplate(y));
   }
 
   function login(error, server) {
@@ -458,12 +726,12 @@
       try {
         const res = await fetch(`${base}/Users/AuthenticateByName`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'MediaBrowser Client="Wrappedarr", Device="Browser", DeviceId="wrappedarr-web", Version="0.3.0"' },
+          headers: { 'Content-Type': 'application/json', Authorization: 'MediaBrowser Client="Wrappedarr", Device="Browser", DeviceId="wrappedarr-web", Version="0.5.0"' },
           body: JSON.stringify({ Username: user.value, Pw: pass.value })
         });
         if (!res.ok) return login('Wrong username or password.', server);
         token = (await res.json()).AccessToken;
-        await load(server);
+        await (params.get('demo') ? demo(server) : load(server));
       } catch { login('Could not reach the server.', server); }
     };
     screen(4, el('p', 'kicker', 'Wrappedarr'), el('h1', 'h', 'Your year is ready.'), el('p', 'sub', error || 'Sign in with your Jellyfin account to unwrap it.'), form);
@@ -479,7 +747,9 @@
       const saved = JSON.parse(localStorage.getItem('jellyfin_credentials') || '{}');
       token = (saved.Servers || []).find(s => s.Id === info.Id && s.AccessToken)?.AccessToken || null;
     } catch { token = null; }
-    if (token) await load(server); else login(null, server);
+    if (params.get('demo')) await demo(server);
+    else if (token) await load(server);
+    else login(null, server);
   }
 
   start().catch(() => message('Something went wrong', 'Reload the page to try again.'));

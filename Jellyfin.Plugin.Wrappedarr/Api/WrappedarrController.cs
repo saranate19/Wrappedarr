@@ -38,6 +38,52 @@ public class WrappedarrController : ControllerBase
         return stream is null ? NotFound() : File(stream, "text/javascript; charset=utf-8");
     }
 
+    /// <summary>The slide template for a year: the one made for that year, otherwise the default one.</summary>
+    [HttpGet("Template")]
+    [Authorize]
+    public ActionResult GetTemplate([FromQuery] int? year)
+    {
+        var json = Plugin.Instance!.Configuration.TemplatesJson;
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return Content("null", "application/json");
+        }
+
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(json);
+            if (!doc.RootElement.TryGetProperty("templates", out var list) || list.ValueKind != System.Text.Json.JsonValueKind.Array)
+            {
+                return Content("null", "application/json");
+            }
+
+            string? match = null, fallback = null;
+            foreach (var t in list.EnumerateArray())
+            {
+                if (!t.TryGetProperty("year", out var y))
+                {
+                    continue;
+                }
+
+                if (y.ValueKind == System.Text.Json.JsonValueKind.Number && y.TryGetInt32(out var n) && n == year)
+                {
+                    match = t.GetRawText();
+                }
+                else if (y.ValueKind == System.Text.Json.JsonValueKind.String && y.GetString() == "default")
+                {
+                    fallback ??= t.GetRawText();
+                }
+            }
+
+            return Content(match ?? fallback ?? "null", "application/json");
+        }
+        catch (System.Text.Json.JsonException ex)
+        {
+            _logger.LogWarning(ex, "Wrappedarr slide templates are not valid JSON");
+            return Content("null", "application/json");
+        }
+    }
+
     /// <summary>Returns the recap of the signed-in user only. There is no user id parameter on purpose.</summary>
     [HttpGet("Data")]
     [Authorize]
