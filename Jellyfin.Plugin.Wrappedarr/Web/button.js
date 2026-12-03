@@ -2,7 +2,7 @@
 // Like the Watch Order plugin, it copies one of Jellyfin's own links and relabels it,
 // so it picks up the app's styling and any custom theme.
 (() => {
-  const LABEL = 'Wrappedarr';
+  const LABEL = 'Wrapped';
   const ICON = 'auto_awesome';
   const ATTR = 'data-wrappedarr';
   const target = new URL('../Wrappedarr', document.currentScript.src).pathname;
