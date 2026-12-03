@@ -60,7 +60,6 @@ To see another year, add it to the address: `/Wrappedarr?year=2025`
 
 ## Known limitations
 
-- Early version. It has been tested against stand-ins for Jellyfin and Tracearr, not yet on a real server.
 - The top bar button depends on the Jellyfin web client's layout and can break after a Jellyfin update.
 
 ## Troubleshooting
