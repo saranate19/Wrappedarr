@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your Wrappedarr</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#07060d;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;height:100dvh;display:grid;place-items:center;overflow:hidden}
+  #app{position:relative;width:min(100vw,440px);height:min(100dvh,820px);overflow:hidden;border-radius:18px;background:var(--bg,#1b1035);transition:background .5s}
+  #bars{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:4px;z-index:2}
+  #bars i{flex:1;height:3px;border-radius:3px;background:#ffffff40}
+  #bars i.on{background:#fff}
+  #slide{height:100%;padding:56px 28px 84px;display:flex;flex-direction:column;justify-content:center;gap:18px;overflow-y:auto;animation:in .5s ease}
+  @keyframes in{from{opacity:0;transform:translateY(18px)}}
+  @media (prefers-reduced-motion:reduce){#slide{animation:none}}
+  h1{font-size:2rem;line-height:1.15}
+  .big{font-size:clamp(3.5rem,20vw,5.5rem);font-weight:900;line-height:1;letter-spacing:-.03em;color:var(--fg,#c9ff5b)}
+  .sub{font-size:1.1rem;opacity:.85;line-height:1.4}
+  ol{list-style:none;display:flex;flex-direction:column;gap:12px}
+  li{display:flex;align-items:center;gap:12px}
+  li b{font-size:1.5rem;width:1.3em;color:var(--fg,#c9ff5b)}
+  li img{width:44px;height:64px;object-fit:cover;border-radius:6px}
+  li span{display:block;font-weight:700}
+  li small{opacity:.75}
+  .chart{display:flex;align-items:flex-end;gap:3px;height:200px}
+  .chart div{flex:1;background:var(--fg,#c9ff5b);border-radius:4px 4px 0 0;min-height:2px}
+  .axis{display:flex;justify-content:space-between;font-size:.8rem;opacity:.7}
+  nav{position:absolute;bottom:18px;left:18px;right:18px;display:flex;justify-content:space-between;z-index:2}
+  button{font:inherit;font-weight:700;color:#fff;background:#ffffff24;border:0;border-radius:99px;padding:11px 22px;cursor:pointer}
+  button:disabled{opacity:.3;cursor:default}
+  input{font:inherit;padding:12px 14px;border-radius:10px;border:0;width:100%}
+  form{display:flex;flex-direction:column;gap:10px}
+  #close{position:absolute;top:22px;right:18px;z-index:2;color:#fff;font-size:1.8rem;line-height:1;text-decoration:none}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="app">
+  <div id="bars"></div>
+  <a id="close" aria-label="Back to Jellyfin" title="Back to Jellyfin">&times;</a>
+  <section id="slide" aria-live="polite"></section>
+  <nav hidden><button id="prev">Back</button><button id="next">Next</button></nav>
+</main>
+<script>
+(() => {
+  const base = location.pathname.replace(/\/wrappedarr\/?$/i, '');
+  const app = document.getElementById('app'), slide = document.getElementById('slide'),
+        bars = document.getElementById('bars'), nav = document.querySelector('nav');
+  const themes = [['#1b1035','#c9ff5b'],['#3a0b2e','#ff9ecb'],['#062b33','#5bf0ff'],['#3b1a06','#ffc65b'],['#0d1f4a','#9db8ff'],['#0b3320','#7dffa8']];
+  document.getElementById('close').href = base + '/web/';
+  const params = new URLSearchParams(location.search);
+  let slides = [], at = 0, token = null;
+
+  // All text goes in through textContent: titles come from media metadata.
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const num = n => n.toLocaleString();
+  const time = m => m >= 120 ? num(Math.round(m / 60)) + ' hours' : num(m) + ' minutes';
+  const date = s => new Date(s + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
+  const plural = (n, w) => num(n) + ' ' + w + (n === 1 ? '' : 's');
+  const text = (title, big, sub) => [el('h1', '', title), el('div', 'big', big), el('p', 'sub', sub)];
+
+  function list(title, rows, images) {
+    const ol = el('ol');
+    rows.forEach((r, i) => {
+      const li = el('li'); li.append(el('b', '', i + 1));
+      if (images && r.itemId) {
+        const img = el('img'); img.alt = ''; img.onerror = () => img.remove();
+        img.src = `${base}/Items/${encodeURIComponent(r.itemId)}/Images/Primary?maxHeight=160`;
+        li.append(img);
+      }
+      const box = el('div'); box.append(el('span', '', r.name), el('small', '', time(r.minutes))); li.append(box); ol.append(li);
+    });
+    return [el('h1', '', title), ol];
+  }
+
+  function chart(title, values, labels, sub) {
+    const c = el('div', 'chart'), max = Math.max(...values, 1);
+    values.forEach((v, i) => { const d = el('div'); d.style.height = (v / max * 100) + '%'; d.title = `${labels(i)}: ${time(v)}`; c.append(d); });
+    const axis = el('div', 'axis'); axis.append(el('span', '', labels(0)), el('span', '', labels(values.length - 1)));
+    return [el('h1', '', title), c, axis, el('p', 'sub', sub)];
+  }
+
+  function makeSlides(d) {
+    const month = i => new Date(2000, i, 1).toLocaleDateString(undefined, { month: 'short' });
+    const hour = i => String(i).padStart(2, '0') + ':00';
+    const peak = a => a.indexOf(Math.max(...a));
+    const s = [text('Your year on Jellyfin', d.year, 'Tap Next to unwrap.')];
+    s.push(text('You watched for', num(Math.round(d.totalMinutes / 60)) + ' h', `That is ${plural(d.totalMinutes, 'minute')} over ${plural(d.activeDays, 'day')}.`));
+    s.push(text('In numbers', num(d.episodes), `${d.episodes === 1 ? 'episode' : 'episodes'} from ${plural(d.shows, 'show')}, plus ${plural(d.movies, 'movie')}.`));
+    if (d.first) s.push(text('It all started on', date(d.first.date), d.first.title));
+    if (d.topShows.length) s.push(list('Your top shows', d.topShows, true));
+    if (d.topMovies.length) s.push(list('Your top movies', d.topMovies, true));
+    if (d.topGenres.length) s.push(list('Your top genres', d.topGenres));
+    if (d.longestBinge) s.push(text('Biggest binge', d.longestBinge.episodes, `episodes of ${d.longestBinge.show} on ${date(d.longestBinge.date)}.`));
+    if (d.busiestDay) s.push(text('Your biggest day', date(d.busiestDay.name), `${time(d.busiestDay.minutes)} of watching.`));
+    s.push(chart('Month by month', d.minutesByMonth, month, `${month(peak(d.minutesByMonth))} was your biggest month.`));
+    s.push(chart('Around the clock', d.minutesByHour, hour, `You mostly pressed play around ${hour(peak(d.minutesByHour))}.`));
+    if (d.topDevices.length) s.push(list('Where you watched', d.topDevices));
+    const top = d.topShows[0] || d.topMovies[0];
+    s.push(text(`That was ${d.year}`, time(d.totalMinutes), [top && `Favourite: ${top.name}.`, d.topGenres[0] && `Top genre: ${d.topGenres[0].name}.`].filter(Boolean).join(' ')));
+    return s;
+  }
+
+  function show(i) {
+    at = Math.max(0, Math.min(slides.length - 1, i));
+    const [bg, fg] = themes[at % themes.length];
+    app.style.setProperty('--bg', bg); app.style.setProperty('--fg', fg);
+    slide.replaceChildren(...slides[at]);
+    slide.style.animation = 'none'; void slide.offsetWidth; slide.style.animation = '';
+    [...bars.children].forEach((b, n) => b.className = n <= at ? 'on' : '');
+    document.getElementById('prev').disabled = at === 0;
+    document.getElementById('next').textContent = at === slides.length - 1 ? 'Replay' : 'Next';
+  }
+
+  const message = (title, sub, ...more) => slide.replaceChildren(el('h1', '', title), el('p', 'sub', sub || ''), ...more);
+
+  async function load() {
+    message('Wrapping up…', 'Gathering your year. A long history can take a minute.');
+    const q = new URLSearchParams({ tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
+    if (params.get('year')) q.set('year', params.get('year'));
+    const res = await fetch(`${base}/Wrappedarr/Data?${q}`, { headers: { Authorization: `MediaBrowser Token="${token}"` } });
+    if (res.status === 401) return login();
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) return message('No wrap yet', body.detail || `Request failed (${res.status}).`);
+    // Jellyfin serialises in PascalCase by default; normalise to camelCase.
+    const camel = v => Array.isArray(v) ? v.map(camel) : v && typeof v === 'object'
+      ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k[0].toLowerCase() + k.slice(1), camel(x)])) : v;
+    const data = camel(body);
+    if (!data.totalMinutes) return message('Nothing to wrap', `No movies or episodes found for ${data.year}.`);
+    slides = makeSlides(data);
+    bars.replaceChildren(...slides.map(() => el('i')));
+    nav.hidden = false; show(0);
+  }
+
+  function login(error) {
+    nav.hidden = true; bars.replaceChildren();
+    const form = el('form'), user = el('input'), pass = el('input'), go = el('button', '', 'Sign in');
+    user.placeholder = 'Username'; user.autocomplete = 'username'; user.required = true;
+    pass.placeholder = 'Password'; pass.type = 'password'; pass.autocomplete = 'current-password';
+    form.append(user, pass, go);
+    form.onsubmit = async e => {
+      e.preventDefault(); go.disabled = true;
+      try {
+        const res = await fetch(`${base}/Users/AuthenticateByName`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'MediaBrowser Client="Wrappedarr", Device="Browser", DeviceId="wrappedarr-web", Version="0.1.0"' },
+          body: JSON.stringify({ Username: user.value, Pw: pass.value })
+        });
+        if (!res.ok) return login('Wrong username or password.');
+        token = (await res.json()).AccessToken;
+        await load();
+      } catch { login('Could not reach the server.'); }
+    };
+    message('Your Wrappedarr', error || 'Sign in with your Jellyfin account.', form);
+  }
+
+  // Reuse the Jellyfin web session if this browser already has one for this server.
+  async function start() {
+    try {
+      const info = await (await fetch(`${base}/System/Info/Public`)).json();
+      const saved = JSON.parse(localStorage.getItem('jellyfin_credentials') || '{}');
+      token = (saved.Servers || []).find(s => s.Id === info.Id && s.AccessToken)?.AccessToken || null;
+    } catch { token = null; }
+    if (token) await load(); else login();
+  }
+
+  document.getElementById('prev').onclick = () => show(at - 1);
+  document.getElementById('next').onclick = () => show(at === slides.length - 1 ? 0 : at + 1);
+  addEventListener('keydown', e => { if (!slides.length) return; if (e.key === 'ArrowRight') show(at + 1); if (e.key === 'ArrowLeft') show(at - 1); });
+  start().catch(() => message('Something went wrong', 'Reload the page to try again.'));
+})();
+</script>
+</body>
+</html>

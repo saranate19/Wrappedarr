@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Wrappedarr</title></head>
+<body>
+<div id="WrappedarrConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+  <div data-role="content"><div class="content-primary">
+    <form id="WrappedarrConfigForm">
+      <h2>Wrappedarr</h2>
+      <div class="inputContainer">
+        <input is="emby-input" type="url" id="TracearrUrl" label="Tracearr URL" required />
+        <div class="fieldDescription">As reachable from the Jellyfin server, e.g. http://tracearr:3000</div>
+      </div>
+      <div class="inputContainer">
+        <input is="emby-input" type="password" id="TracearrApiKey" label="Tracearr public API key" required autocomplete="off" />
+        <div class="fieldDescription">Starts with trr_pub_. Create it in Tracearr under Settings.</div>
+      </div>
+      <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="ShowMenuButton" /><span>Show a Wrappedarr button in the top bar</span></label>
+      <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
+      <p>Users open their recap at <code>/Wrappedarr</code> on your Jellyfin address.</p>
+    </form>
+  </div></div>
+  <script type="text/javascript">
+    (function () {
+      var id = 'e29324d6-2055-4b29-9648-e6fa6bfc9ee1';
+      var page = document.querySelector('#WrappedarrConfigPage');
+      page.addEventListener('pageshow', function () {
+        Dashboard.showLoadingMsg();
+        ApiClient.getPluginConfiguration(id).then(function (c) {
+          page.querySelector('#TracearrUrl').value = c.TracearrUrl || '';
+          page.querySelector('#TracearrApiKey').value = c.TracearrApiKey || '';
+          page.querySelector('#ShowMenuButton').checked = c.ShowMenuButton;
+          Dashboard.hideLoadingMsg();
+        });
+      });
+      page.querySelector('#WrappedarrConfigForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        Dashboard.showLoadingMsg();
+        ApiClient.getPluginConfiguration(id).then(function (c) {
+          c.TracearrUrl = page.querySelector('#TracearrUrl').value.trim();
+          c.TracearrApiKey = page.querySelector('#TracearrApiKey').value.trim();
+          c.ShowMenuButton = page.querySelector('#ShowMenuButton').checked;
+          ApiClient.updatePluginConfiguration(id, c).then(Dashboard.processPluginConfigurationUpdateResult);
+        });
+      });
+    })();
+  </script>
+</div>
+</body>
+</html>
