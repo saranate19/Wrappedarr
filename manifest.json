@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "0.5.0.0",
+        "changelog": "Release 0.5.0.0",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/saranate19/Wrappedarr/releases/download/v0.5.0.0/wrappedarr_0.5.0.0.zip",
+        "checksum": "a7511737fcc6aa52d5b031c2c297ed03",
+        "timestamp": "2026-12-03T11:56:47Z"
+      },
+      {
         "version": "0.4.0.0",
         "changelog": "Release 0.4.0.0",
         "targetAbi": "12.0.0.0",
